@@ -33,10 +33,20 @@
             [...document.querySelectorAll('[aria-modal="true"], #huellaOverlay, #huellaViewer, #huellaEntryEditor, #huellaPhotoRegister, #santJordiOverlay')]
                 .some(el => !el.closest('#adventDialog') && visible(el));
     }
-    const launcher = document.createElement('section');
-    launcher.className = 'advent-launch';
-    launcher.innerHTML = `<button type="button" id="openAdventLiving"><span lang="fr">Calendrier de l’amour</span><small>24 días, 24 maneras de quererte.</small></button><p id="adventInvitation" role="status" hidden></p>`;
-    document.querySelector('.haven-dashboard')?.append(launcher);
+    const visual = document.querySelector('.haven-presence-visual');
+    if (visual) {
+        const icon = document.createElement('button');
+        icon.type = 'button'; icon.id = 'openAdventIcon'; icon.className = 'advent-icon';
+        icon.setAttribute('aria-label', 'Calendrier de l’amourを開く');
+        icon.title = 'Calendrier de l’amour';
+        icon.innerHTML = `<svg viewBox="0 0 32 34" aria-hidden="true" focusable="false"><rect x="5" y="7" width="22" height="23" rx="4"/><path d="M10 4v6m12-6v6M5 14h22"/><text x="16" y="25" text-anchor="middle">24</text><path d="m28 1 .6 2.4L31 4l-2.4.6L28 7l-.6-2.4L25 4l2.4-.6Z"/></svg>`;
+        icon.addEventListener('click', open);
+        visual.append(icon);
+        const invitation = document.createElement('p');
+        invitation.id = 'adventInvitation'; invitation.className = 'advent-icon-invitation';
+        invitation.setAttribute('role', 'status'); invitation.hidden = true;
+        visual.append(invitation);
+    }
     const settings = document.createElement('section');
     settings.className = 'settings-panel';
     settings.innerHTML = `<h2 lang="fr">Calendrier de l’amour</h2><p class="settings-note">12月の24の扉。過去年の記録もここから。</p><button type="button" id="openAdventSettings">カレンダーを開く</button>`;
@@ -49,7 +59,7 @@
     <div class="advent-scroll"><label class="advent-year">記録の年 <select id="adventYear"></select></label><p id="adventSaveStatus" role="status"></p>
     <section id="adventCalendar"><p>12月1日から、ひとつずつ。過ぎた日の扉は、いつでも開けられる。</p><p id="adventProgress"></p><div id="adventGrid" class="advent-grid"></div></section>
     <article id="adventStory" hidden><button type="button" id="adventBack">24の扉へ戻る</button><h3 id="adventDayTitle" tabindex="-1"></h3><p id="adventScene"></p><div class="advent-stage" id="adventStage" hidden><img id="adventPreviousImage" alt="" aria-hidden="true"><img id="adventImage" alt=""></div>
-    <div class="advent-controls"><button type="button" id="adventPlay">音声を再生</button><button type="button" id="adventRestart">最初から</button><label>再生位置 <input id="adventSeek" type="range" min="0" max="0" step="0.1" value="0" disabled></label><output id="adventTime">0:00 / 0:00</output></div><p id="adventAudioStatus" role="status"></p><p class="advent-hint">画面を閉じる・別のアプリへ移ると音声は停止／一時停止します。続きは再生ボタンから。</p>
+    <div class="advent-controls"><button type="button" id="adventPlay">音声を再生</button><button type="button" id="adventRestart">最初から</button><label>再生位置 <input id="adventSeek" type="range" min="0" max="0" step="0.1" value="0" disabled></label><output id="adventTime">0:00 / 0:00</output></div><p id="adventAudioStatus" role="status"></p>
     <div id="adventJapanese" class="advent-text" lang="ja"></div><details><summary>原文を読む</summary><div id="adventOriginal" class="advent-text"></div></details>
     <button type="button" id="adventCardButton" hidden>記念カードを開く</button><section id="adventCard" class="advent-card" hidden aria-label="クリスマスの記念カード"><p lang="fr"></p><p lang="ja"></p><p class="advent-signature"></p></section></article></div></div>`;
     document.body.append(dialog);
@@ -161,7 +171,7 @@
         if (!player) {
             player = new Audio(selected.audio); player.preload = 'metadata';
             const local = player;
-            ['timeupdate','loadedmetadata','seeked','pause','play','ended'].forEach(event => local.addEventListener(event, () => {if (player === local) sync();}));
+            ['timeupdate','loadedmetadata','seeked','pause','play','ended'].forEach(event => local.addEventListener(event, () => {if (player === local) { sync(); if(event === "ended") $("adventAudioStatus").textContent = "再生終了"; }}));
             local.addEventListener('error', () => {if(player === local) $('adventAudioStatus').textContent = '音声を読み込めませんでした。素材の配置や通信を確認してください。字幕は読めます。';});
         }
         if (player.error) player.load();
@@ -184,12 +194,13 @@
     $('adventClose').addEventListener('click', () => close());
     dialog.addEventListener('cancel', e => {e.preventDefault(); close();});
     $('adventYear').addEventListener('change',e => {year = Number(e.target.value); grid();});
-    $('openAdventLiving').addEventListener('click',open); $('openAdventSettings').addEventListener('click',open);
+    $('openAdventSettings').addEventListener('click',open);
     $('voiceVolume')?.addEventListener('input',applyVolume);
     document.addEventListener('visibilitychange', () => {if(document.hidden && player) {generation++; player.pause(); $('adventAudioStatus').textContent = 'バックグラウンド移行で一時停止しました。再生ボタンから続けられます。';} else if(dialog.open && !selected) {years(); grid();}});
     window.addEventListener('pagehide', () => {if(dialog.open) close({resume:false});});
     // Inline invitation only: no unsolicited modal, no focus movement.
     function invite() {
+        if (!$('adventInvitation')) return;
         const now = new Date(), date = `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`;
         if (now.getMonth() !== 11) {$('adventInvitation').hidden = true; return;}
         if (dialog.open || busy() || document.body.dataset.havenPage !== 'home') return;

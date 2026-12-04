@@ -7,3 +7,12 @@
 @media(prefers-reduced-motion:reduce){#adventStory{animation:none}.advent-stage img{transition:none}#adventDialog *{scroll-behavior:auto!important}}
 
 .advent-stage{position:relative}.advent-stage #adventPreviousImage{position:absolute;inset:0;height:100%;z-index:0}.advent-stage #adventImage{position:relative;z-index:1}.advent-image-arrive{animation:advent-image-in .7s ease-out}@keyframes advent-image-in{from{opacity:0}to{opacity:1}}.advent-stage.is-dark img{animation:none!important;opacity:0}@media(prefers-reduced-motion:reduce){.advent-image-arrive{animation:none}}
+
+/* Small calendar above DIGA, anchored to the same portrait. */
+.haven-presence-visual .advent-icon{position:absolute;z-index:4;left:clamp(14px,4.2vw,28px);bottom:calc(clamp(18px,4.4vw,40px) + 68px);width:46px;height:48px;min-height:44px;padding:7px 8px;border:1px solid rgba(197,171,113,.65);border-radius:12px;color:#e6d2a3;background:linear-gradient(145deg,rgba(26,49,84,.97),rgba(6,17,35,.97));box-shadow:0 5px 16px #0006,inset 0 1px #ffffff15;cursor:pointer;display:grid;place-items:center}
+.advent-icon svg{width:28px;height:30px;fill:none;stroke:currentColor;stroke-width:1.2}.advent-icon text{fill:currentColor;stroke:none;font:12px Georgia,serif}.advent-icon:focus-visible{outline:3px solid #f5d991;outline-offset:3px}.advent-icon:hover{border-color:#f1d79e}
+body.private-note-open .advent-icon{opacity:0;pointer-events:none}
+.advent-controls label{white-space:nowrap}.advent-controls input{flex:1;width:0}
+@media(max-width:520px){.haven-presence-visual .advent-icon{left:12px;bottom:82px;width:44px;height:46px}}
+
+.advent-icon-invitation{position:absolute;z-index:4;left:clamp(68px,18vw,84px);bottom:calc(clamp(18px,4.4vw,40px) + 68px);max-width:calc(100% - 150px);margin:0;padding:7px 9px;border:1px solid #9b855c66;border-radius:8px;background:#0a1629ed;color:#e6d2a3;font-size:11px;line-height:1.5;pointer-events:none}.advent-icon-invitation[hidden]{display:none}body.private-note-open .advent-icon-invitation{display:none}@media(max-width:520px){.advent-icon-invitation{left:64px;bottom:82px}}
