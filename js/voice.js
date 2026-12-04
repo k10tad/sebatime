@@ -86,6 +86,7 @@
     const VOLUME_KEY = "havenVoiceVolume";
     const lastIndex = {};
     let currentAudio = null;
+    let adventHeld = false, adventPreviousAudio = null;
     let subtitleTimer = null;
     let subtitleRun = 0;
     const DAY_100_PLAYED_KEY = "havenDay100VoicePlayedV1";
@@ -133,7 +134,7 @@
     }
 
     function playLine(group, targetId, line) {
-        if (!line) return Promise.resolve(false);
+        if (!line || adventHeld) return Promise.resolve(false);
         const target = document.getElementById(targetId);
         setTimeout(() => typeSubtitle(target, line[2]), 0);
         currentAudio?.pause();
@@ -238,6 +239,17 @@
         render();
     }
 
-    window.HavenVoice = { lines: LINES, play, playCompanionVoice, queueDay100 };
+    window.HavenVoice = { lines: LINES, play, playCompanionVoice, queueDay100,
+        suspendForAdvent() {
+            adventHeld = true;
+            adventPreviousAudio = currentAudio && !currentAudio.paused && !currentAudio.ended ? currentAudio : null;
+            currentAudio?.pause();
+        },
+        releaseFromAdvent(resume = true) {
+            adventHeld = false;
+            const previous = adventPreviousAudio; adventPreviousAudio = null;
+            if (resume && !document.hidden && previous && currentAudio === previous) previous.play().catch(() => {});
+        }
+    };
     window.applyHavenVoiceSettings = applyVoiceVolume;
 })();

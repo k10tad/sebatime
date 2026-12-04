@@ -1,4 +1,8 @@
 // Haven native audio engine. Fixed mix is baked into the MP3 assets.
+let adventAudioHeld = false;
+let adventAudioSnapshot = [];
+let adventAudioRevision = 0;
+let adventHeldRevision = 0;
 let audioMode = "idle";
 let desiredAudioMode = "idle";
 let audioUnlocked = false;
@@ -31,7 +35,7 @@ let currentActivitySound = null;
 let lastPianoTrack = null;
 
 function safePlay(audio) {
-    if (!audio) return Promise.resolve(false);
+    if (!audio || (adventAudioHeld && audio !== havenAudio.alarm)) return Promise.resolve(false);
     try {
         const result = audio.play();
         return result?.then ? result.then(() => true).catch(() => false) : Promise.resolve(true);
@@ -114,6 +118,12 @@ function setBedroomAmbience(isActive) {
     syncBedroomHeartbeat();
 }
 function setMode(nextMode) {
+    adventAudioRevision++;
+    if (nextMode === "alarm" && window.HavenAdvent?.isOpen?.()) {
+        window.HavenAdvent.close({resume:false});
+        if (typeof showHavenPage === "function") showHavenPage("sleep", {silent:true});
+        document.getElementById("alarmWakeButton")?.focus();
+    }
     desiredAudioMode = nextMode;
     clearAudioTimers();
     stopAllAudioElements();
@@ -238,3 +248,21 @@ document.addEventListener("touchend", unlockAudio, { once: true, passive: true }
 document.addEventListener("keydown", unlockAudio, { once: true });
 window.setBedroomAmbience = setBedroomAmbience;
 window.playHavenActivitySound = playHavenActivitySound;
+
+// Calendar pauses only the existing mix. Never restart previously stopped audio.
+window.HavenAdventAudio = {
+    suspend() {
+        if (adventAudioHeld) return;
+        adventAudioHeld = true; adventHeldRevision = adventAudioRevision;
+        adventAudioSnapshot = [...Object.values(havenAudio), havenActivityAudio]
+            .filter(audio => audio !== havenAudio.alarm && !audio.paused && !audio.ended)
+            .map(audio => ({audio, src: audio.src}));
+        adventAudioSnapshot.forEach(({audio}) => audio.pause());
+    },
+    release(resume = true) {
+        adventAudioHeld = false;
+        const snapshot = adventAudioSnapshot; adventAudioSnapshot = [];
+        if (!resume || document.hidden || adventHeldRevision !== adventAudioRevision || audioMode === "alarm") return;
+        snapshot.forEach(({audio,src}) => {if(audio.src === src && audio.paused) safePlay(audio);});
+    }
+};

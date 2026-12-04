@@ -76,6 +76,7 @@
     }
 
     function canPrompt() {
+        if (window.HavenAdvent?.isOpen?.()) return false;
         const today = getToday();
         if (today.promisePromptedAt || today.promise) return false;
         if (localStorage.getItem("sleepStartTime")) return false;

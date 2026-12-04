@@ -1,0 +1,209 @@
+(function () {
+    'use strict';
+    const data = window.HavenAdventData;
+    if (!data || data.days.length !== 24) return;
+    const KEY = 'havenAdventV1';
+    const $ = id => document.getElementById(id);
+    let storageError = '', state = readState(), year = new Date().getFullYear();
+    let selected = null, player = null, generation = 0, returnFocus = null, oldOverflow = '';
+    let manualCard = false, backdropState = [], imageSource = '', lastPrompt = '';
+    function readState() {
+        try {
+            const raw = localStorage.getItem(KEY);
+            const value = raw ? JSON.parse(raw) : {years: {}, prompted: ''};
+            if (!value || typeof value.years !== 'object' || Array.isArray(value.years) || !value.years) throw Error();
+            storageError = "";
+            return value;
+        } catch (_) { storageError = '保存記録を読み込めません。既存記録を上書きせず、字幕を表示します。'; return {years: {}, prompted: ''}; }
+    }
+    function save() {
+        if (storageError.startsWith('保存記録を読み込めません')) return false;
+        try { localStorage.setItem(KEY, JSON.stringify(state)); storageError = ''; return true; }
+        catch (_) { storageError = '開封状態を保存できません。この画面では読めますが、再読み込みすると失われる可能性があります。'; return false; }
+    }
+    // Device-local calendar date; past years remain collectible, including after New Year.
+    function isUnlocked(y, day, now = new Date()) {
+        return Number.isInteger(y) && Number.isInteger(day) && day >= 1 && day <= 24 &&
+            (y < now.getFullYear() || (y === now.getFullYear() && now.getMonth() === 11 && day <= now.getDate()));
+    }
+    function visible(el) { return !!el && !el.closest('[hidden]') && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0; }
+    function busy() {
+        return document.hidden || document.body.classList.contains('splash-active') || !!window.AMiLado?.isActive?.() ||
+            (typeof alarmIsRinging !== 'undefined' && alarmIsRinging) ||
+            [...document.querySelectorAll('[aria-modal="true"], #huellaOverlay, #huellaViewer, #huellaEntryEditor, #huellaPhotoRegister, #santJordiOverlay')]
+                .some(el => !el.closest('#adventDialog') && visible(el));
+    }
+    const launcher = document.createElement('section');
+    launcher.className = 'advent-launch';
+    launcher.innerHTML = `<button type="button" id="openAdventLiving"><span lang="fr">Calendrier de l’amour</span><small>24 días, 24 maneras de quererte.</small></button><p id="adventInvitation" role="status" hidden></p>`;
+    document.querySelector('.haven-dashboard')?.append(launcher);
+    const settings = document.createElement('section');
+    settings.className = 'settings-panel';
+    settings.innerHTML = `<h2 lang="fr">Calendrier de l’amour</h2><p class="settings-note">12月の24の扉。過去年の記録もここから。</p><button type="button" id="openAdventSettings">カレンダーを開く</button>`;
+    document.querySelector('.settings-page-shell')?.append(settings);
+    const dialog = document.createElement('dialog');
+    dialog.id = 'adventDialog';
+    dialog.setAttribute('aria-labelledby', 'adventTitle');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.innerHTML = `<div class="advent-shell"><header class="advent-header"><div><p class="advent-kicker">HAVEN · DECEMBER</p><h2 id="adventTitle" lang="fr">Calendrier de l’amour</h2><p lang="es">24 días, 24 maneras de quererte.</p></div><button type="button" id="adventClose" aria-label="カレンダーを閉じる">閉じる</button></header>
+    <div class="advent-scroll"><label class="advent-year">記録の年 <select id="adventYear"></select></label><p id="adventSaveStatus" role="status"></p>
+    <section id="adventCalendar"><p>12月1日から、ひとつずつ。過ぎた日の扉は、いつでも開けられる。</p><p id="adventProgress"></p><div id="adventGrid" class="advent-grid"></div></section>
+    <article id="adventStory" hidden><button type="button" id="adventBack">24の扉へ戻る</button><h3 id="adventDayTitle" tabindex="-1"></h3><p id="adventScene"></p><div class="advent-stage" id="adventStage" hidden><img id="adventPreviousImage" alt="" aria-hidden="true"><img id="adventImage" alt=""></div>
+    <div class="advent-controls"><button type="button" id="adventPlay">音声を再生</button><button type="button" id="adventRestart">最初から</button><label>再生位置 <input id="adventSeek" type="range" min="0" max="0" step="0.1" value="0" disabled></label><output id="adventTime">0:00 / 0:00</output></div><p id="adventAudioStatus" role="status"></p><p class="advent-hint">画面を閉じる・別のアプリへ移ると音声は停止／一時停止します。続きは再生ボタンから。</p>
+    <div id="adventJapanese" class="advent-text" lang="ja"></div><details><summary>原文を読む</summary><div id="adventOriginal" class="advent-text"></div></details>
+    <button type="button" id="adventCardButton" hidden>記念カードを開く</button><section id="adventCard" class="advent-card" hidden aria-label="クリスマスの記念カード"><p lang="fr"></p><p lang="ja"></p><p class="advent-signature"></p></section></article></div></div>`;
+    document.body.append(dialog);
+    const card = $('adventCard');
+    card.children[0].textContent = data.card.original;
+    card.children[1].textContent = data.card.ja;
+    card.children[2].textContent = data.card.signature;
+    function status() { $('adventSaveStatus').textContent = storageError; }
+    function years() {
+        const current = new Date().getFullYear();
+        const values = [...new Set([current, ...Object.keys(state.years).map(Number).filter(y => Number.isInteger(y) && y >= 1900 && y <= current)])].sort((a,b) => b-a);
+        $('adventYear').replaceChildren(...values.map(y => new Option(`${y}年`, String(y))));
+        if (!values.includes(year)) year = current;
+        $('adventYear').value = year;
+    }
+    function grid() {
+        const opened = Array.isArray(state.years[year]?.opened) ? state.years[year].opened : [];
+        $('adventProgress').textContent = `${year}年 · ${data.days.filter(d => opened.includes(d.day)).length} / 24 開封`;
+        $('adventGrid').replaceChildren(...data.days.map(d => {
+            const b = document.createElement('button'), unlocked = isUnlocked(year, d.day), done = opened.includes(d.day);
+            b.type = 'button'; b.className = 'advent-door'; b.dataset.day = d.day;
+            b.classList.toggle('is-opened', done); b.classList.toggle('is-special', d.day === 24);
+            b.disabled = !unlocked;
+            const number = document.createElement('strong'), text = document.createElement('span');
+            number.textContent = String(d.day).padStart(2,'0'); text.textContent = done ? '開封済み' : unlocked ? d.theme : 'まだ先の扉';
+            b.append(number, text); b.setAttribute('aria-label', `12月${d.day}日 ${d.theme} ${done ? '開封済み' : unlocked ? '開ける' : 'ロック中'}`);
+            b.addEventListener('click', () => showDay(d.day)); return b;
+        })); status();
+    }
+    function stopPlayer() { generation++; if (player) { player.pause(); player.removeAttribute('src'); player.load(); player = null; } }
+    function back() {
+        stopPlayer(); selected = null; manualCard = false;
+        $('adventStory').hidden = true; $('adventCalendar').hidden = false; dialog.classList.remove('advent-special'); grid();
+        $('adventYear').disabled = false;
+    }
+    function open() {
+        if (dialog.open || busy()) return false;
+        state = readState(); returnFocus = document.activeElement; year = new Date().getFullYear(); years(); back();
+        window.HavenAdventAudio?.suspend(); window.HavenVoice?.suspendForAdvent?.();
+        oldOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+        backdropState = [...document.body.children].filter(el => el !== dialog && !['SCRIPT','STYLE'].includes(el.tagName)).map(el => [el,el.inert]);
+        backdropState.forEach(([el]) => {el.inert = true;});
+        dialog.showModal(); $('adventClose').focus(); return true;
+    }
+    function close({resume = true} = {}) {
+        if (!dialog.open) return;
+        stopPlayer(); dialog.close(); document.body.style.overflow = oldOverflow;
+        backdropState.forEach(([el,inert]) => {el.inert = inert;}); backdropState = [];
+        window.HavenAdventAudio?.release(resume); window.HavenVoice?.releaseFromAdvent?.(resume);
+        if (returnFocus?.isConnected && resume) returnFocus.focus();
+    }
+    function showDay(day) {
+        if (!isUnlocked(year,day)) return;
+        stopPlayer(); selected = data.days[day-1]; manualCard = false; imageSource = '';
+        let record = state.years[year];
+        if (!record || !Array.isArray(record.opened)) record = state.years[year] = {opened: []};
+        if (!record.opened.includes(day)) record.opened.push(day);
+        save(); status();
+        $('adventCalendar').hidden = true; $('adventStory').hidden = false; $('adventYear').disabled = true;
+        dialog.classList.toggle('advent-special', day === 24);
+        $('adventDayTitle').textContent = `12月${day}日｜${selected.theme}`;
+        $('adventScene').textContent = selected.scene || ''; $('adventScene').hidden = !selected.scene;
+        $('adventJapanese').textContent = selected.ja; $('adventOriginal').textContent = selected.original;
+        $('adventOriginal').lang = selected.language;
+        $('adventOriginal').parentElement.open = false;
+        $('adventCardButton').hidden = day !== 24; card.hidden = true;
+        $('adventPlay').disabled = !selected.audio; $('adventRestart').disabled = !selected.audio;
+        $('adventPlay').textContent = '音声を再生';
+        $('adventSeek').disabled = true; $('adventSeek').value = 0;
+        $('adventTime').textContent = '0:00 / 0:00';
+        $('adventAudioStatus').textContent = selected.audio ? '再生ボタンで音声を開始できます。' : '音声はまだ用意されていません。字幕でお楽しみください。';
+        sync(); $('adventDayTitle').focus();
+    }
+    function reached(key,time) { const n = selected?.cues?.[key]; return typeof n === 'number' && Number.isFinite(n) && n >= 0 && time >= n; }
+    function sync() {
+        if (!selected) return;
+        const time = player?.currentTime || 0, scene = reached('sofa',time) ? 'sofa' : 'piano';
+        const src = selected.images?.[scene];
+        if (src !== imageSource) {
+            imageSource = src;
+            const img = $('adventImage'), previous = $('adventPreviousImage');
+            if (img.getAttribute('src')) previous.src = img.getAttribute('src');
+            else previous.removeAttribute('src');
+            previous.hidden = !img.getAttribute('src');
+            img.classList.remove('advent-image-arrive');
+            $('adventStage').hidden = !src;
+            if (src) { img.alt = scene === 'sofa' ? 'ソファで手を差し伸べるセバス' : 'ピアノのそばのセバス'; img.src = src; }
+            else img.removeAttribute('src');
+        }
+        $('adventStage').classList.toggle('is-dark', reached('fade',time));
+        card.hidden = selected.day !== 24 || !(manualCard || reached('card',time) || player?.ended);
+        if (player) {
+            const duration = Number.isFinite(player.duration) ? player.duration : 0;
+            $('adventSeek').max = duration; $('adventSeek').disabled = !duration; $('adventSeek').value = time;
+            $('adventTime').textContent = `${format(time)} / ${format(duration)}`;
+            $('adventPlay').textContent = player.paused ? '音声を再生' : '一時停止';
+        }
+    }
+    function format(sec) { sec = Math.floor(sec); return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`; }
+    function applyVolume() {
+        if (!player) return;
+        let settings = {}, fallback = 72;
+        try { settings = JSON.parse(localStorage.getItem('havenSettings')) || {}; fallback = localStorage.getItem('havenVoiceVolume') ?? 72; } catch (_) {}
+        player.volume = Math.max(0, Math.min(1, Number(settings.voiceVolume ?? fallback) / 100 || 0));
+    }
+    async function play() {
+        if (!selected?.audio || !dialog.open || document.hidden) return;
+        if (player && !player.paused) {player.pause(); sync(); return;}
+        if (!player) {
+            player = new Audio(selected.audio); player.preload = 'metadata';
+            const local = player;
+            ['timeupdate','loadedmetadata','seeked','pause','play','ended'].forEach(event => local.addEventListener(event, () => {if (player === local) sync();}));
+            local.addEventListener('error', () => {if(player === local) $('adventAudioStatus').textContent = '音声を読み込めませんでした。素材の配置や通信を確認してください。字幕は読めます。';});
+        }
+        if (player.error) player.load();
+        if (player.ended) {player.currentTime = 0; manualCard = false;}
+        applyVolume(); const local = player, run = ++generation;
+        $('adventAudioStatus').textContent = '音声を読み込み中…';
+        try {await local.play(); if(run !== generation || player !== local || !dialog.open || document.hidden) {local.pause(); return;}
+            $('adventAudioStatus').textContent = '再生中'; sync();
+        } catch (error) { if(run !== generation || player !== local) return;
+            $('adventAudioStatus').textContent = error.name === 'NotAllowedError' ? 'ブラウザが再生を許可しませんでした。再生ボタンをもう一度押してください。字幕は読めます。' : error.name === 'AbortError' ? '再生を中断しました。再生ボタンから再開できます。' : '音声を読み込めませんでした。素材の配置や通信を確認してください。字幕は読めます。';
+        }
+    }
+    $('adventImage').addEventListener('load', () => { $('adventImage').classList.add('advent-image-arrive'); });
+    $('adventImage').addEventListener('error', () => { $('adventStage').hidden = true; });
+    $('adventPlay').addEventListener('click',play);
+    $('adventRestart').addEventListener('click', () => {if(player) player.currentTime = 0; manualCard = false; sync(); if(!player || player.paused) play();});
+    $('adventSeek').addEventListener('input',e => {if(player && Number.isFinite(player.duration)) {manualCard = false; player.currentTime = Number(e.target.value); sync();}});
+    $('adventCardButton').addEventListener('click', () => {manualCard = !manualCard; sync(); if(manualCard) card.scrollIntoView({block:'nearest'});});
+    $('adventBack').addEventListener('click', () => {const day = selected?.day; back(); $('adventGrid').querySelector(`[data-day="${day}"]`)?.focus();});
+    $('adventClose').addEventListener('click', () => close());
+    dialog.addEventListener('cancel', e => {e.preventDefault(); close();});
+    $('adventYear').addEventListener('change',e => {year = Number(e.target.value); grid();});
+    $('openAdventLiving').addEventListener('click',open); $('openAdventSettings').addEventListener('click',open);
+    $('voiceVolume')?.addEventListener('input',applyVolume);
+    document.addEventListener('visibilitychange', () => {if(document.hidden && player) {generation++; player.pause(); $('adventAudioStatus').textContent = 'バックグラウンド移行で一時停止しました。再生ボタンから続けられます。';} else if(dialog.open && !selected) {years(); grid();}});
+    window.addEventListener('pagehide', () => {if(dialog.open) close({resume:false});});
+    // Inline invitation only: no unsolicited modal, no focus movement.
+    function invite() {
+        const now = new Date(), date = `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`;
+        if (now.getMonth() !== 11) {$('adventInvitation').hidden = true; return;}
+        if (dialog.open || busy() || document.body.dataset.havenPage !== 'home') return;
+        if (state.prompted === date || lastPrompt === date) return;
+        $('adventInvitation').textContent = now.getDate() <= 24 ? `12月${now.getDate()}日の扉を開けられます。` : '24の扉が揃いました。まだ開けていない日の言葉も受け取れます。';
+        $('adventInvitation').hidden = false; state.prompted = date; lastPrompt = date; save();
+    }
+    let gridDate = new Date().toDateString();
+    setInterval(() => {
+        invite();
+        const date = new Date().toDateString();
+        if (date !== gridDate && dialog.open && !selected) {years(); grid();}
+        gridDate = date;
+    }, 15000);
+    setTimeout(invite, 10000);
+    window.HavenAdvent = {open, close, isOpen: () => dialog.open, isUnlocked};
+})();

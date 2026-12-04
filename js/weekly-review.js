@@ -63,6 +63,7 @@
     }
 
     function canShow(value = new Date()) {
+        if (window.HavenAdvent?.isOpen?.()) return false;
         if (!isReviewTime(value) || document.hidden) return false;
         if (document.body.classList.contains("splash-active")) return false;
         if (document.body.classList.contains("haven-promise-open")) return false;
