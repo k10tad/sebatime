@@ -16,3 +16,31 @@ body.private-note-open .advent-icon{opacity:0;pointer-events:none}
 @media(max-width:520px){.haven-presence-visual .advent-icon{left:12px;bottom:82px;width:44px;height:46px}}
 
 .advent-icon-invitation{position:absolute;z-index:4;left:clamp(68px,18vw,84px);bottom:calc(clamp(18px,4.4vw,40px) + 68px);max-width:calc(100% - 150px);margin:0;padding:7px 9px;border:1px solid #9b855c66;border-radius:8px;background:#0a1629ed;color:#e6d2a3;font-size:11px;line-height:1.5;pointer-events:none}.advent-icon-invitation[hidden]{display:none}body.private-note-open .advent-icon-invitation{display:none}@media(max-width:520px){.advent-icon-invitation{left:64px;bottom:82px}}
+
+/* 12/25以降、ホームの入口は完全に非表示にする。設定の記録は通年表示。 */
+.haven-presence-visual .advent-icon[hidden]{display:none!important}
+.advent-history-button{width:100%;margin-top:16px}
+/* iPhoneのセーフエリア内にヘッダーと閉じるボタンを収める。 */
+#adventDialog{--advent-top:max(16px,env(safe-area-inset-top));--advent-bottom:max(16px,env(safe-area-inset-bottom));height:min(820px,calc(100dvh - var(--advent-top) - var(--advent-bottom) - 20px));max-height:calc(100dvh - var(--advent-top) - var(--advent-bottom) - 20px);margin:0 auto;top:calc(var(--advent-top) + 10px);bottom: auto}
+@media(min-height:900px){#adventDialog{top:0;bottom:0;margin:auto}}
+.advent-scroll{flex:1;min-height:0;overflow-x:hidden}
+.advent-gallery{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin:10px 0 16px}
+#adventDialog .advent-gallery button{padding:6px;font-size:1.3rem;min-width:0}
+#adventSceneLabel{text-align:center;color:#d4c8af;font-size:.8rem;line-height:1.5;overflow-wrap:anywhere}
+#adventDialog #adventSceneAuto{grid-column:1/-1;font-size:.78rem;min-height:44px}
+.advent-stage{display:grid;place-items:center;aspect-ratio:1/1;background:#060d18;max-height:min(420px,55dvh)}
+.advent-stage img{max-width:100%;height:100%;max-height:100%;object-fit:contain}
+.advent-stage #adventImage{position:absolute;inset:0}
+#adventDialog .advent-gift-button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;width:100%;padding:24px 16px;margin:24px 0 8px;min-height:120px;border:1px solid #a58c60;border-radius:14px;background:radial-gradient(ellipse at 50% 35%,#4d402c44,transparent 70%),linear-gradient(145deg,#182a43,#0d192d);color:#f5e2b9}
+.advent-gift-box{position:relative;display:block;width:72px;height:51px;margin-top:13px;border:1px solid #bba06b;border-radius:4px;background:linear-gradient(100deg,#182b49,#223754 54%,#101e35);box-shadow:0 8px 18px #0005}
+.advent-gift-box::before{content:"";position:absolute;left:-4px;right:-4px;top:-5px;height:14px;z-index:1;border:1px solid #bba06b;border-radius:4px;background:linear-gradient(90deg,#314565,#12223a)}
+.advent-gift-box::after{content:"";position:absolute;top:-5px;bottom:0;left:calc(50% - 5px);width:10px;z-index:2;background:linear-gradient(90deg,#ac8751,#ebd4a2,#a78248)}
+.advent-gift-box>span{position:absolute;left:50%;top:-15px;width:38px;height:16px;transform:translateX(-50%)}
+.advent-gift-box>span::before,.advent-gift-box>span::after{content:"";position:absolute;top:0;width:19px;height:12px;border:3px solid #d9bf89}
+.advent-gift-box>span::before{left:0;border-radius:70% 48% 5% 60%;transform:rotate(22deg)}
+.advent-gift-box>span::after{right:0;border-radius:48% 70% 60% 5%;transform:rotate(-22deg)}
+.advent-card:not([hidden]){animation:advent-open .45s ease-out}
+.advent-gift-photo{display:block;width:100%;height:auto;max-height:70dvh;object-fit:contain;border-radius:8px;margin-top:20px}
+@media(prefers-reduced-motion:reduce){.advent-card:not([hidden]){animation:none}}
+.advent-card:not([hidden]){display:flex;flex-direction:column}
+.advent-card .advent-gift-photo{order:-1;margin:0 0 18px}
