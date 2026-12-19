@@ -7,7 +7,8 @@
     let storageError = '', state = readState(), year = new Date().getFullYear();
     let selected = null, player = null, generation = 0, returnFocus = null, oldOverflow = '';
     let giftRevealed = false, audioFailed = false, backdropState = [], imageSource = '', lastPrompt = '';
-    let sceneGeneration = 0, manualScene = null, loadedScenes = [], requestedGift = false;
+    let sceneGeneration = 0, manualScene = null, loadedScenes = [], requestedGift = false, activeSceneId = null;
+    let soundtrack = null, soundtrackFailed = false;
     const sceneConfig = window.HavenAdventScenes || {scenes: [], fadeAt: null, gift: null};
     const activeSeason = (now = new Date()) => now.getMonth() === 11 && now.getDate() <= 24;
     function refreshSeason() {
@@ -102,7 +103,34 @@
             b.addEventListener('click', () => showDay(d.day)); return b;
         })); status();
     }
-    function stopPlayer() { generation++; if (player) { player.pause(); player.removeAttribute('src'); player.load(); player = null; } }
+    function stopSoundtrack() {
+        if (!soundtrack) return;
+        const track = soundtrack; soundtrack = null;
+        track.pause(); track.removeAttribute('src'); track.load();
+    }
+    function pauseSoundtrack() { if (soundtrack) soundtrack.pause(); }
+    function syncSoundtrack({start = false} = {}) {
+        const config = sceneConfig.soundtrack;
+        if (!config?.enabled || !config.src || selected?.day !== 24 || !player || soundtrackFailed || audioFailed) return;
+        if (player.paused || player.ended || document.hidden) { pauseSoundtrack(); return; }
+        if (!soundtrack) {
+            if (!start) return;
+            const track = soundtrack = new Audio(config.src);
+            track.preload = 'auto'; track.loop = false;
+            track.addEventListener('error', () => { if (soundtrack === track) { soundtrackFailed = true; stopSoundtrack(); } });
+        }
+        const track = soundtrack;
+        if (!track) return;
+        track.volume = Math.max(0, Math.min(1, Number(config.volume ?? 0.25)));
+        if (Number.isFinite(track.duration) && player.currentTime >= track.duration) {track.pause(); return;}
+        if (track.readyState >= 1 && Math.abs(track.currentTime - player.currentTime) > 0.35) {
+            try { track.currentTime = player.currentTime; } catch (_) {}
+        }
+        if (start && track.paused) {
+            track.play().catch(() => { if (soundtrack === track) { soundtrackFailed = true; stopSoundtrack(); } });
+        }
+    }
+    function stopPlayer() { generation++; stopSoundtrack(); if (player) { player.pause(); player.removeAttribute('src'); player.load(); player = null; } }
     function back() {
         stopPlayer(); selected = null; giftRevealed = false; resetGallery();
         $('adventStory').hidden = true; $('adventCalendar').hidden = false; dialog.classList.remove('advent-special'); grid();
@@ -130,7 +158,7 @@
     }
     function showDay(day) {
         if (!isUnlocked(year,day)) return;
-        stopPlayer(); resetGallery(); selected = data.days[day-1]; giftRevealed = false; audioFailed = false;
+        stopPlayer(); resetGallery(); selected = data.days[day-1]; giftRevealed = false; audioFailed = false; soundtrackFailed = false;
         let record = state.years[year];
         if (!record || typeof record !== 'object' || Array.isArray(record)) record = state.years[year] = {opened: []};
         if (!Array.isArray(record.opened)) record.opened = [];
@@ -138,10 +166,19 @@
         save(); status();
         $('adventCalendar').hidden = true; $('adventStory').hidden = false; $('adventYear').disabled = true;
         dialog.classList.toggle('advent-special', day === 24);
-        $('adventDayTitle').textContent = `12月${day}日｜${selected.theme}`;
+        $('adventDayTitle').textContent = `12月${day}日｜${selected.theme}` + (selected.titleOriginal ? '\n' + selected.titleOriginal : '');
         $('adventScene').textContent = selected.scene || ''; $('adventScene').hidden = !selected.scene;
         $('adventJapanese').textContent = selected.ja; $('adventOriginal').textContent = selected.original;
         $('adventOriginal').lang = selected.language;
+        if (day === 24) {
+            const frenchStart = selected.original.indexOf('Je t’aime.');
+            const frenchEnd = selected.original.indexOf('\n\n…\n\nFeliz Navidad', frenchStart);
+            if (frenchStart >= 0 && frenchEnd > frenchStart) {
+                const french = document.createElement('span');
+                french.lang = 'fr'; french.textContent = selected.original.slice(frenchStart, frenchEnd);
+                $('adventOriginal').replaceChildren(document.createTextNode(selected.original.slice(0, frenchStart)), french, document.createTextNode(selected.original.slice(frenchEnd)));
+            }
+        }
         $('adventOriginal').parentElement.open = false;
         $('adventCardButton').hidden = day !== 24; card.hidden = true;
         if (day === 24) loadGallery();
@@ -153,7 +190,7 @@
         sync(); $('adventDayTitle').focus();
     }
     function resetGallery() {
-        sceneGeneration++; loadedScenes = []; manualScene = null; imageSource = ''; requestedGift = false;
+        sceneGeneration++; loadedScenes = []; manualScene = null; imageSource = ''; activeSceneId = null; requestedGift = false;
         for (const id of ['adventImage','adventPreviousImage','adventGiftPhoto']) {
             const img = $(id); img.removeAttribute('src'); img.hidden = true;
         }
@@ -172,15 +209,18 @@
             }
         }
         for (const scene of definitions) {
-            if (!scene.src) continue;
-            const probe = new Image();
-            probe.onload = () => {
-                if (token !== sceneGeneration || selected?.day !== 24) return;
-                loadedScenes.push(scene); loadedScenes.sort((a,b) => a.index - b.index); sync();
+            const candidates = [scene.src, ...(scene.fallbacks || [])].filter(Boolean);
+            const attempt = i => {
+                if (token !== sceneGeneration || selected?.day !== 24 || i >= candidates.length) return;
+                const probe = new Image();
+                probe.onload = () => {
+                    if (token !== sceneGeneration || selected?.day !== 24) return;
+                    loadedScenes.push({...scene, src:candidates[i]}); loadedScenes.sort((a,b) => a.index - b.index); sync();
+                };
+                probe.onerror = () => attempt(i+1);
+                probe.src = candidates[i];
             };
-            // 素材未配布・通信失敗は他の場面と字幕に影響させない。
-            probe.onerror = () => {};
-            probe.src = scene.src;
+            attempt(0);
         }
     }
     function syncScene(time) {
@@ -188,6 +228,7 @@
         const eligible = timed.filter(s => s.at <= time).sort((a,b) => a.at-b.at || a.index-b.index);
         const scene = loadedScenes.find(s => s.id === manualScene) || eligible.at(-1) || loadedScenes[0];
         const src = scene?.src || '';
+        activeSceneId = scene?.id || null;
         if (src !== imageSource) {
             imageSource = src;
             const img = $('adventImage'), previous = $('adventPreviousImage');
@@ -201,17 +242,17 @@
         }
         $('adventStage').hidden = !src;
         const fadeAt = sceneConfig.fadeAt ?? selected.cues?.fade;
-        $('adventStage').classList.toggle('is-dark', !manualScene && !!player && !player.ended && Number.isFinite(fadeAt) && fadeAt >= 0 && time >= fadeAt);
+        $('adventStage').classList.toggle('is-dark', !manualScene && !!player && Number.isFinite(fadeAt) && fadeAt >= 0 && time >= fadeAt);
         const index = loadedScenes.indexOf(scene);
         $('adventGallery').hidden = loadedScenes.length < 2;
         $('adventScenePrev').disabled = index <= 0;
         $('adventSceneNext').disabled = index >= loadedScenes.length - 1;
-        $('adventSceneLabel').textContent = scene ? `${scene.index+1} / ${(sceneConfig.scenes || []).length} · ${scene.label}` : '';
+        $('adventSceneLabel').textContent = scene ? `${index+1} / ${loadedScenes.length} · ${scene.label}` : '';
         $('adventSceneAuto').hidden = !manualScene || !timed.length;
     }
     function stepScene(delta) {
         if (selected?.day !== 24) return;
-        const index = loadedScenes.findIndex(s => s.src === imageSource);
+        const index = loadedScenes.findIndex(s => s.id === activeSceneId);
         const scene = loadedScenes[index + delta];
         if (scene) {manualScene = scene.id; sync();}
     }
@@ -233,8 +274,8 @@
         const time = player?.currentTime || 0;
         if (selected.day === 24) syncScene(time);
         const opened = !!state.years[year]?.giftOpened;
-        const available = selected.day === 24 && (!player || player.paused || player.ended || audioFailed);
-        $('adventGiftLabel').textContent = opened ? '贈り物をもう一度見る' : '贈り物を開く';
+        const available = selected.day === 24 && (!player || player.ended || audioFailed || (opened && player.paused));
+        $('adventGiftLabel').textContent = opened ? '贈り物をもう一度見る' : (!player ? '音声なしで贈り物を開く' : '贈り物を開く');
         $('adventCardButton').hidden = !available || giftRevealed;
         card.hidden = selected.day !== 24 || !giftRevealed;
         if (player) {
@@ -253,29 +294,29 @@
     }
     async function play() {
         if (!selected?.audio || !dialog.open || document.hidden) return;
-        if (player && !player.paused) {player.pause(); $('adventAudioStatus').textContent = '一時停止'; sync(); return;}
+        if (player && !player.paused) {player.pause(); pauseSoundtrack(); $('adventAudioStatus').textContent = '一時停止'; sync(); return;}
         manualScene = null; audioFailed = false;
         if (!player) {
             player = new Audio(selected.audio); player.preload = 'metadata';
             const local = player;
-            ['timeupdate','loadedmetadata','seeked','pause','play','ended'].forEach(event => local.addEventListener(event, () => {if (player === local) { sync(); if(event === "ended") $("adventAudioStatus").textContent = "再生終了"; }}));
-            local.addEventListener('error', () => {if(player === local) {audioFailed = true; $('adventAudioStatus').textContent = '音声を読み込めませんでした。素材の配置や通信を確認してください。字幕は読めます。'; sync();}});
+            ['timeupdate','loadedmetadata','seeked','pause','play','ended'].forEach(event => local.addEventListener(event, () => {if (player === local) { sync(); syncSoundtrack(); if(event === "ended") { $("adventAudioStatus").textContent = "再生終了"; if (selected?.day === 24 && !$("adventCardButton").hidden) $("adventCardButton").scrollIntoView({block:"nearest"}); } }}));
+            local.addEventListener('error', () => {if(player === local) {audioFailed = true; pauseSoundtrack(); $('adventAudioStatus').textContent = '音声を読み込めませんでした。素材の配置や通信を確認してください。字幕は読めます。'; sync();}});
         }
         if (player.error) player.load();
         if (player.ended) player.currentTime = 0;
         applyVolume(); const local = player, run = ++generation;
         $('adventAudioStatus').textContent = '音声を読み込み中…';
         try {await local.play(); if(run !== generation || player !== local || !dialog.open || document.hidden) {local.pause(); return;}
-            $('adventAudioStatus').textContent = '再生中'; sync();
+            $('adventAudioStatus').textContent = '再生中'; sync(); syncSoundtrack({start:true});
         } catch (error) { if(run !== generation || player !== local) return;
-            audioFailed = true; sync();
+            audioFailed = true; pauseSoundtrack(); sync();
             $('adventAudioStatus').textContent = error.name === 'NotAllowedError' ? 'ブラウザが再生を許可しませんでした。再生ボタンをもう一度押してください。字幕は読めます。' : error.name === 'AbortError' ? '再生を中断しました。再生ボタンから再開できます。' : '音声を読み込めませんでした。素材の配置や通信を確認してください。字幕は読めます。';
         }
     }
     $('adventImage').addEventListener('load', () => { $('adventImage').classList.add('advent-image-arrive'); });
     $('adventImage').addEventListener('error', () => {
         if (!imageSource || $('adventImage').getAttribute('src') !== imageSource) return;
-        loadedScenes = loadedScenes.filter(s => s.src !== imageSource); imageSource = ''; sync();
+        loadedScenes = loadedScenes.filter(s => s.id !== activeSceneId); imageSource = ''; sync();
     });
     $('adventGiftPhoto').addEventListener('error', () => { $('adventGiftPhoto').hidden = true; });
     $('adventScenePrev').addEventListener('click', () => stepScene(-1));
@@ -297,7 +338,7 @@
     $('adventYear').addEventListener('change',e => {year = Number(e.target.value); grid();});
     $('openAdventSettings').addEventListener('click',() => open({archive:true}));
     $('voiceVolume')?.addEventListener('input',applyVolume);
-    document.addEventListener('visibilitychange', () => {if(!document.hidden) refreshSeason(); if(document.hidden && player) {generation++; player.pause(); $('adventAudioStatus').textContent = 'バックグラウンド移行で一時停止しました。再生ボタンから続けられます。';} else if(dialog.open && !selected) {years(); grid();}});
+    document.addEventListener('visibilitychange', () => {if(!document.hidden) refreshSeason(); if(document.hidden && player) {generation++; player.pause(); pauseSoundtrack(); $('adventAudioStatus').textContent = 'バックグラウンド移行で一時停止しました。再生ボタンから続けられます。';} else if(dialog.open && !selected) {years(); grid();}});
     window.addEventListener('pagehide', () => {if(dialog.open) close({resume:false});});
     // Inline invitation only: no unsolicited modal, no focus movement.
     function invite() {

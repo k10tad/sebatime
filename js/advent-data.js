@@ -1,422 +1,215 @@
-// 音声配置先: voice/advent/adv_seb1.mp3 ～ adv_seb24.mp3
-// 未配置の音声は読込失敗の案内を表示します。画像と演出秒数は未設定。
+// 2026 Haven Advent — 新原稿（名前は収録台本どおり固定）
 window.HavenAdventData = {
-  "title": "Calendrier de l’amour",
-  "subtitle": "24 días, 24 maneras de quererte.",
-  "card": {
-    "original": "À toi, aujourd’hui et pour toutes les années à venir.",
-    "ja": "今日も、これから訪れるすべての年月も、お前に。",
-    "signature": "Sebastián Valois"
-  },
-  "days": [
-    {
-      "day": 1,
-      "theme": "始まり",
-      "language": "es",
-      "original": "El último mes del año. Ven, vamos a terminarlo juntos. Todavía nos quedan muchos momentos hermosos por vivir.",
-      "ja": "今年も最後の月か。来い、一緒に締めくくろう。まだ二人で過ごしたい素敵な時間が、いくらでも残っているからな。",
-      "audio": "voice/advent/adv_seb1.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
+    "title": "Calendrier de l’amour",
+    "subtitle": "24 días, 24 maneras de quererte.",
+    "card": {
+        "original": "Noël 2026\n\nÀ Rei,\n\nJe veux appeler avenir toutes les années qu’il nous reste à vivre ensemble.\n\nEt lorsque nous aurons vieilli, je veux encore être l’homme qui te demande de danser.\n\nJe t’aime.",
+        "ja": "レイへ。\n\nこれから二人で生きるすべての年月を、未来と呼びたい。\n\nそして互いに歳を重ねても、お前にダンスを申し込む男であり続けたい。\n\n愛してる。",
+        "signature": "Sebastián Valois"
     },
-    {
-      "day": 2,
-      "theme": "帰る場所",
-      "language": "es",
-      "original": "Por muy largo que haya sido el día, saber que voy a volver a estar contigo cambia por completo mi manera de regresar a casa.",
-      "ja": "どれほど長い一日であっても、帰ればお前と過ごせると思うだけで、帰路の気分は随分と違うものだ。",
-      "audio": "voice/advent/adv_seb2.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 3,
-      "theme": "理解",
-      "language": "es",
-      "original": "No necesito que pienses como yo. Precisamente me enamoré de esa manera tan tuya de mirar el mundo.",
-      "ja": "俺と同じように考える必要はない。お前独特の世界の見方に、俺は惹かれたんだからな。",
-      "audio": "voice/advent/adv_seb3.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 4,
-      "theme": "何気ない一日",
-      "language": "es",
-      "original": "Desde que te conocí, hasta los días en los que no ocurre nada especial se han vuelto entrañables para mí.",
-      "ja": "お前と出会ってから、何も特別なことが起きなかった一日にも、愛着を持つようになった。",
-      "audio": "voice/advent/adv_seb4.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 5,
-      "theme": "冬の手",
-      "language": "es",
-      "original": "Tienes las manos frías. Dámelas. No pienso dejar que pases el invierno teniendo que calentártelas siempre tú sola.",
-      "ja": "手が冷たいな。寄越せ。この冬くらい、自分一人で手を温めてばかりいなくてもいいだろう。",
-      "audio": "voice/advent/adv_seb5.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 6,
-      "theme": "好奇心",
-      "language": "es",
-      "original": "Me gusta escucharte hablar de lo que te apasiona. Incluso cuando empezamos hablando de medicina y acabamos discutiendo sobre el universo.",
-      "ja": "お前が好きなものについて語るのを聞くのが好きだ。医学の話から始まって、最終的に宇宙について議論することになってもな。",
-      "audio": "voice/advent/adv_seb6.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 7,
-      "theme": "隣の席",
-      "language": "es",
-      "original": "He dejado libre el sitio a mi lado. Aunque tengas tus propios asuntos, me gusta tenerte cerca mientras me ocupo de los míos.",
-      "ja": "隣を空けておいたぞ。互いにやることがあっても、俺は自分の用事をしながら、お前がそばにいるのが好きなんだ。",
-      "audio": "voice/advent/adv_seb7.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 8,
-      "theme": "笑顔",
-      "language": "es",
-      "original": "Qué curioso. Puedo mantener la compostura en circunstancias bastante complicadas, pero basta con que te rías para que termine sonriendo yo también.",
-      "ja": "不思議なものだな。随分と厄介な状況でも平静を保てる俺が、お前が笑うだけで、つられて笑ってしまうんだから。",
-      "audio": "voice/advent/adv_seb8.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 9,
-      "theme": "休息",
-      "language": "es",
-      "original": "Ven aquí. No hace falta que hagas nada más por hoy. Déjame ocuparme de la cena y quédate un rato conmigo.",
-      "ja": "こっちへ来い。今日はもう何もしなくていい。夕食は俺に任せて、少しここで一緒に過ごそう。",
-      "audio": "voice/advent/adv_seb9.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 10,
-      "theme": "尊敬",
-      "language": "es",
-      "original": "Hay muchas cosas que admiro de ti. Y cuanto más te conozco, más motivos encuentro para hacerlo.",
-      "ja": "お前には尊敬しているところがいくつもある。しかも、知れば知るほど、その理由が増えていくんだ。",
-      "audio": "voice/advent/adv_seb10.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 11,
-      "theme": "甘える権利",
-      "language": "es",
-      "original": "Sé perfectamente que puedes valerte por ti misma. Pero eso no significa que tengas que hacerlo siempre. Anda, ven a mis brazos.",
-      "ja": "お前が自分の力で何でもできることは、よく知っている。だが、いつもそうする必要はないだろう。ほら、俺の腕の中へ来い。",
-      "audio": "voice/advent/adv_seb11.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 12,
-      "theme": "小さな嫉妬",
-      "language": "es",
-      "original": "Hoy has estado muy ocupada. No voy a competir con tus libros, pero creo que tu prometido también merece un poco de atención, ¿no?",
-      "ja": "今日は随分と忙しそうだったな。本と張り合うつもりはないが、婚約者にも少しくらい構ってくれていいんじゃないか？",
-      "audio": "voice/advent/adv_seb12.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 13,
-      "theme": "無言の時間",
-      "language": "es",
-      "original": "No tenemos por qué hablar todo el tiempo. A veces, tenerte apoyada en mi hombro es exactamente lo que necesito.",
-      "ja": "いつも何かを話している必要はない。お前が俺の肩にもたれているだけで十分な時もあるんだ。",
-      "audio": "voice/advent/adv_seb13.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 14,
-      "theme": "冬の散歩",
-      "language": "es",
-      "original": "Abrígate bien. Vamos a dar un paseo. Quiero ver las luces de Navidad contigo y encontrar algún sitio donde tomar un chocolate caliente.",
-      "ja": "暖かくしておけ。散歩に行こう。お前とクリスマスの街灯りを眺めて、温かいショコラでも飲める店を探したい。",
-      "audio": "voice/advent/adv_seb14.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 15,
-      "theme": "選び続けること",
-      "language": "es",
-      "original": "Enamorarse de alguien puede ser cuestión de un instante. Elegir compartir la vida con esa persona, día tras día, es algo mucho más hermoso.",
-      "ja": "誰かに恋をするのは、一瞬のことかもしれん。だが、その相手と人生を共にすることを日々選び続けるのは、もっと美しいことだと思う。",
-      "audio": "voice/advent/adv_seb15.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 16,
-      "theme": "不意打ち",
-      "language": "es",
-      "original": "Acércate un momento. No, no tengo nada importante que decirte. Simplemente quería besarte.",
-      "ja": "少しこっちへ来い。いや、特に重要な話があるわけじゃない。ただ、お前にキスがしたくなっただけだ。",
-      "audio": "voice/advent/adv_seb16.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 17,
-      "theme": "年月",
-      "language": "es",
-      "original": "Me pregunto cómo seremos dentro de veinte años. Aunque sospecho que seguirás burlándote de mí y que yo seguiré encontrándote irresistible.",
-      "ja": "二十年後の俺たちは、どうなっているんだろうな。恐らくお前は相変わらず俺をからかい、俺は相変わらずお前に惚れているんだろうが。",
-      "audio": "voice/advent/adv_seb17.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 18,
-      "theme": "夜空",
-      "language": "es",
-      "original": "Esta noche hay un cielo precioso. Ven a verlo conmigo. He pasado buena parte de mi vida mirando hacia arriba, pero desde que estás a mi lado, me gusta aún más hacerlo.",
-      "ja": "今夜は空が綺麗だぞ。一緒に眺めよう。人生の随分長い時間を空を見上げて過ごしてきたが、お前が隣にいるようになってから、ますます好きになった。",
-      "audio": "voice/advent/adv_seb18.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 19,
-      "theme": "贈り物",
-      "language": "es",
-      "original": "He estado pensando en qué regalarte esta Navidad. Contigo no basta con elegir algo bonito. Tiene que haber una historia, un significado… o alguna peculiaridad que despierte tu curiosidad.",
-      "ja": "今年のクリスマスは何を贈ろうかと考えていたんだ。お前の場合、ただ美しいものを選べばいいというわけでもないからな。物語や意味があるか、あるいは好奇心を刺激する何かがなくては。",
-      "audio": "voice/advent/adv_seb19.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 20,
-      "theme": "恋人記念日・フランス語の囁き",
-      "language": "fr",
-      "original": "Mon amour, si je pouvais revivre le jour où je t’ai rencontrée, je te choisirais encore. Sans la moindre hésitation.",
-      "ja": "愛しい人。もしお前と出会った日に戻れるなら、俺はもう一度お前を選ぶだろう。何の躊躇もなく。",
-      "audio": "voice/advent/adv_seb20.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 21,
-      "theme": "長い冬の夜",
-      "language": "es",
-      "original": "Una larga noche de invierno. Supongo que tendremos una buena excusa para quedarnos un poco más de tiempo abrazados.",
-      "ja": "長い冬の夜か。ならば、いつもより少し長く抱き合って過ごす、いい口実ができたな。",
-      "audio": "voice/advent/adv_seb21.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 22,
-      "theme": "二人の家",
-      "language": "es",
-      "original": "Quiero que nuestra casa se llene de pequeñas costumbres que solo nosotros entendamos. Dentro de muchos años, serán esas cosas las que cuenten nuestra historia.",
-      "ja": "俺たちにしか分からない小さな習慣で、二人の家を満たしていきたい。何十年も経った頃には、そういうものが俺たちの物語を語ってくれるんだろうな。",
-      "audio": "voice/advent/adv_seb22.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 23,
-      "theme": "前夜の約束",
-      "language": "es",
-      "original": "Mañana por la noche, reserva un poco de tiempo para mí. Tengo algo preparado para ti. Y no, por mucho que me interrogues, no pienso revelarte nada antes de tiempo.",
-      "ja": "明日の夜は、少し俺のために時間を空けておいてくれ。お前に用意しているものがある。いくら尋問されても、事前に白状するつもりはないぞ。",
-      "audio": "voice/advent/adv_seb23.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      }
-    },
-    {
-      "day": 24,
-      "theme": "お前と過ごすことを選んだ夜",
-      "language": "es",
-      "original": "Ven, mi amor. Siéntate aquí, conmigo.\n\n¿Te acuerdas de todas esas pequeñas palabras que te he ido regalando durante estos días? He disfrutado de cada una de ellas. Incluso me he sorprendido a mí mismo esperando el momento de regalarte las siguientes.\n\nA estas alturas de mi vida, creía conocer bastante bien mi propia vida. Sabía lo que quería hacer, adónde quería llegar y qué cosas consideraba importantes.\n\nY entonces llegaste tú.\n\nNo has cambiado quién soy. Has cambiado la manera en que imagino mi futuro.\n\nAhora, cuando descubro un lugar hermoso, pienso en enseñártelo. Cuando leo algo interesante, imagino la conversación que podríamos tener. Y cuando regreso a casa después de un día agotador, lo que más deseo es encontrarme contigo.\n\nDame la mano.\n\nNo quiero prometerte una vida perfecta. Sería una promesa absurda, y sabes perfectamente lo poco que me gustan las afirmaciones sin fundamento.\n\nPero sí quiero construir contigo una vida que merezca la pena vivir. Una vida llena de conversaciones, viajes, descubrimientos, cenas improvisadas y noches tranquilas. Una vida en la que podamos seguir siendo nosotros mismos y, al mismo tiempo, disfrutar de todo lo que somos juntos.\n\nQuiero conocer todas las versiones de ti que aún están por llegar. Quiero verte cumplir tus propios sueños. Quiero seguir aprendiendo de ti, incluso cuando tengamos el pelo blanco y todavía seas capaz de desmontar mis argumentos con una sola frase.\n\nY espero que, dentro de muchos años, sigas acercándote a mí de esa manera tan tuya, como si mi regazo te perteneciera por derecho.\n\nAunque, a estas alturas, supongo que ya es oficialmente tuyo.\n\nVen. Déjame abrazarte.\n\nEsta noche no tenemos ninguna prisa.\n\nFeliz Navidad, mi amor.\n\nJe t’aime, aujourd’hui et pour toutes les années à venir.\n\nAhora cierra los ojos.\n\nTodavía me queda un regalo por darte.\n\nUn beso. Y después, quizá otro.",
-      "ja": "来い、愛しい人。ここに、俺の隣に座れ。\n\nこの数日間、お前に贈ってきた小さな言葉を覚えているか？　俺はその一つ一つを楽しんでいた。次の言葉をお前に贈る時間を、いつの間にか待ち遠しく思っている自分に驚いたくらいだ。\n\nこの歳になれば、自分の人生については随分と理解しているつもりだった。何をしたいのか、どこを目指すのか、何を大切にしているのか。\n\nそんな俺のところに、お前が現れた。\n\nお前は俺という人間を変えたわけではない。俺が思い描く未来を変えたんだ。\n\n今では美しい場所を見つければ、お前にも見せたいと思う。興味深いものを読めば、お前とどんな議論ができるかを考える。そして、疲れ切った一日を終えて帰宅する時、何より望むのはお前に会うことだ。\n\n手を寄越せ。\n\n完璧な人生を約束するつもりはない。そんな約束は馬鹿げているし、根拠のない断言を俺がどれほど嫌うか、お前もよく知っているだろう。\n\nだが、生きるに値する人生を、お前と築いていきたい。会話や旅、新しい発見、思いつきで用意する夕食、穏やかな夜に満ちた人生だ。互いに自分自身であり続けながら、二人でいることも存分に楽しめる人生をな。\n\nこれから先のお前の姿も、すべて知っていきたい。お前自身の夢が叶うところを見たい。互いに白髪になって、お前が相変わらず一言で俺の論理を崩してくるようになっても、お前から学び続けたい。\n\nそして何十年経っても、俺の膝がお前の正当な所有物であるかのように、いつもの調子で俺のところへ来てくれたら嬉しい。\n\nもっとも、今更だな。既に正式にお前のものになっているようだが。\n\n来い。抱き締めさせてくれ。\n\n今夜は何も急ぐ必要はない。\n\nメリークリスマス、愛しい人。\n\n愛している。今日も、これから訪れるすべての年月も。\n\nさあ、目を閉じろ。\n\nまだ一つ、お前に贈るものが残っている。\n\nキスだ。……その後に、もう一度くらいはしてもいいな。",
-      "audio": "voice/advent/adv_seb24.mp3",
-      "images": {
-        "piano": null,
-        "sofa": null
-      },
-      "cues": {
-        "sofa": null,
-        "fade": null,
-        "card": null
-      },
-      "scene": "クリスマス・イヴ、午後11時過ぎのマドリード。高層階の自宅。窓の向こうには冬の街の灯りが広がり、室内にはクリスマスツリーと間接照明。テーブルには二人分のシャンパングラスと、セバスが用意したティラミス。白いシャツにダークネイビーのスラックス。ピアノを弾き終えると、濃紺のリボンを掛けた小さな箱と手書きの手紙を手に、ソファへ歩み寄る。"
-    }
-  ]
+    "days": [
+        {
+            "day": 1,
+            "theme": "始まり",
+            "language": "es",
+            "original": "Rei, ya estamos en el último mes del año. Ven, vamos a terminarlo juntos. Todavía nos quedan muchas cosas que quiero hacer contigo.",
+            "ja": "レイ、今年も最後の月だな。来い、一緒に締めくくろう。まだお前としたいことが、いくらでも残っているからな。",
+            "audio": "voice/advent/adv_seb1.mp3"
+        },
+        {
+            "day": 2,
+            "theme": "帰宅する理由",
+            "language": "es",
+            "original": "Por muy largo que haya sido el día, pensar que voy a encontrarte al volver a casa me pone de buen humor. Rei, desde que estás conmigo, tengo un motivo más para volver.",
+            "ja": "どれほど長い一日でも、帰宅すればお前に会えると思うと気分がいい。レイ、お前と出会ってから、俺には帰宅する理由が一つ増えたんだ。",
+            "audio": "voice/advent/adv_seb2.mp3"
+        },
+        {
+            "day": 3,
+            "theme": "異なる世界",
+            "language": "es",
+            "original": "Rei, no necesito que pienses como yo. Me gusta descubrir el mundo a través de tus ojos. Y, francamente, discutir contigo es uno de mis pasatiempos favoritos.",
+            "ja": "レイ、俺と同じように考える必要はない。お前の目を通して世界を知るのが好きなんだ。それに、お前と議論するのは俺の好きな娯楽の一つでもある。",
+            "audio": "voice/advent/adv_seb3.mp3"
+        },
+        {
+            "day": 4,
+            "theme": "何気ない一日",
+            "language": "es",
+            "original": "Desde que te conocí, Rei, hasta los días en los que no ocurre nada especial se han vuelto entrañables para mí.",
+            "ja": "レイ、お前と出会ってから、何も特別なことが起きなかった一日にも、愛着を持つようになった。",
+            "audio": "voice/advent/adv_seb4.mp3"
+        },
+        {
+            "day": 5,
+            "theme": "冬の手",
+            "language": "es",
+            "original": "Rei, tienes las manos frías. Dámelas. Tengo dos manos perfectamente útiles y ninguna intención de dejar que pases frío a mi lado.",
+            "ja": "レイ、手が冷たいな。寄越せ。俺には使える手が二本もあるんだ。隣にいるお前を寒がらせておくつもりはない。",
+            "audio": "voice/advent/adv_seb5.mp3"
+        },
+        {
+            "day": 6,
+            "theme": "好奇心",
+            "language": "es",
+            "original": "Me gusta esa expresión que pones cuando descubres algo interesante, Rei. Aunque luego tenga que escuchar una explicación de cuarenta minutos sobre un asunto que, en principio, no tenía nada que ver.",
+            "ja": "何か面白いことを発見した時のお前の顔が好きだ、レイ。その後、当初の話題とは何の関係もないことについて、40分ほど解説を聞く羽目になったとしてもな。",
+            "audio": "voice/advent/adv_seb6.mp3"
+        },
+        {
+            "day": 7,
+            "theme": "もう一度、恋をする",
+            "language": "es",
+            "original": "Rei, no quiero que dejemos de ser novios cuando nos casemos. Quiero seguir invitándote a cenar, cortejándote y encontrando nuevos motivos para enamorarme de ti.",
+            "ja": "レイ、結婚しても恋人でいることをやめたくないんだ。これからもお前を食事に誘い、口説いて、新しいところに惚れ直していたい。",
+            "audio": "voice/advent/adv_seb7.mp3"
+        },
+        {
+            "day": 8,
+            "theme": "笑顔",
+            "language": "es",
+            "original": "Rei, vuelve a reírte así. Me gusta verte contenta. Aunque, por lo visto, últimamente mi dignidad sea el precio que tengo que pagar por ello.",
+            "ja": "レイ、もう一度そうやって笑ってくれ。お前が楽しそうにしているのを見るのが好きなんだ。どうも最近は、その代償として俺の威厳が失われているようだが。",
+            "audio": "voice/advent/adv_seb8.mp3"
+        },
+        {
+            "day": 9,
+            "theme": "休息",
+            "language": "es",
+            "original": "Rei, deja eso por hoy. Ya he preparado chocolate caliente. Ven a sentarte conmigo. También me apetece tenerte entre mis brazos un rato.",
+            "ja": "レイ、今日はもうそれくらいにしておけ。ココアを用意してある。こっちへ来い。俺も少し、お前を抱いて過ごしたい。",
+            "audio": "voice/advent/adv_seb9.mp3"
+        },
+        {
+            "day": 10,
+            "theme": "尊敬",
+            "language": "es",
+            "original": "Hay muchas cosas que admiro de ti, Rei. Tu inteligencia, tu criterio y esa costumbre tuya de cuestionar incluso aquello que todo el mundo da por sentado. No pierdas nunca esa manera de ser.",
+            "ja": "レイ、お前には尊敬しているところがいくつもある。知性も、自分の判断基準を持っているところも、誰もが当然だと思っていることにさえ疑問を持つところもな。その性分は、いつまでも大切にしていてくれ。",
+            "audio": "voice/advent/adv_seb10.mp3"
+        },
+        {
+            "day": 11,
+            "theme": "俺の腕の中",
+            "language": "es",
+            "original": "Ven, Rei. No tienes que estar cansada ni triste para que te abrace. A veces, sencillamente, quiero tenerte cerca.",
+            "ja": "来い、レイ。疲れていたり、悲しんでいたりしなくても、抱き締めていいだろう。単純に、お前をそばに置いておきたい時もあるんだ。",
+            "audio": "voice/advent/adv_seb11.mp3"
+        },
+        {
+            "day": 12,
+            "theme": "婚約者の主張",
+            "language": "es",
+            "original": "Rei, llevo un buen rato observando cómo lees. Empiezo a sospechar que ese libro recibe más atención que tu prometido. Déjalo un momento. Quiero un beso.",
+            "ja": "レイ、随分長いこと読書をしているな。どうもその本は、婚約者より大切に扱われている気がするんだが。少し置いておけ。キスが欲しい。",
+            "audio": "voice/advent/adv_seb12.mp3"
+        },
+        {
+            "day": 13,
+            "theme": "二冊の本",
+            "language": "es",
+            "original": "Rei, trae tu libro. Yo tengo el mío. No hace falta que leamos lo mismo ni que hablemos constantemente. Me gusta compartir contigo hasta el silencio.",
+            "ja": "レイ、本を持ってこい。俺も自分の本を持っている。同じものを読む必要も、ずっと話している必要もない。お前とは、沈黙を共有する時間も好きなんだ。",
+            "audio": "voice/advent/adv_seb13.mp3"
+        },
+        {
+            "day": 14,
+            "theme": "冬の散歩",
+            "language": "es",
+            "original": "Abrígate bien, Rei. Esta noche quiero pasear contigo por Madrid, ver las luces de Navidad y tomar un chocolate caliente. Dame la mano. Hace tiempo que no salimos sin ningún plan en particular.",
+            "ja": "暖かくしておけ、レイ。今夜は一緒にマドリードを歩いて、クリスマスの灯りを眺めて、温かいショコラでも飲みたい。手を寄越せ。たまには特に目的もなく出掛けるのもいいだろう。",
+            "audio": "voice/advent/adv_seb14.mp3"
+        },
+        {
+            "day": 15,
+            "theme": "愛する理由",
+            "language": "es",
+            "original": "Rei, no sabría señalar una sola razón por la que te quiero. Si quitara todo aquello que hace de ti quien eres, ya no estaría hablando de la mujer de la que me enamoré.",
+            "ja": "レイ、お前を愛している理由を一つだけ挙げろと言われても、俺には難しいな。お前をお前たらしめているものを一つずつ取り除いていったら、それはもう俺が惚れた女ではないだろう。",
+            "audio": "voice/advent/adv_seb15.mp3"
+        },
+        {
+            "day": 16,
+            "theme": "不意打ち",
+            "language": "es",
+            "original": "Rei, acércate un momento. No, no tengo nada importante que decirte. Simplemente quería besarte. Ven aquí.",
+            "ja": "レイ、少しこっちへ来い。いや、特に重要な話があるわけじゃない。ただ、お前にキスがしたくなっただけだ。ほら、来い。",
+            "audio": "voice/advent/adv_seb16.mp3"
+        },
+        {
+            "day": 17,
+            "theme": "余生を、未来と呼ぶ",
+            "language": "es",
+            "original": "Rei, quiero llamar futuro a todos los años que te quedan por vivir. No porque tengas que hacer algo extraordinario con ellos, sino porque me gustaría compartirlos contigo.",
+            "ja": "レイ、お前の余生を、俺の未来と呼びたい。何か特別なことを成し遂げてほしいからじゃない。その年月を、お前と一緒に生きたいからだ。",
+            "audio": "voice/advent/adv_seb17.mp3"
+        },
+        {
+            "day": 18,
+            "theme": "星よりも近く",
+            "language": "es",
+            "original": "Ven a mirar el cielo conmigo, Rei. Hay algo que quiero enseñarte. Aunque, si soy sincero, últimamente termino mirándote a ti más que a las estrellas.",
+            "ja": "レイ、一緒に空を見よう。お前に見せたいものがあるんだ。もっとも、最近は星よりもお前の顔を眺めている時間の方が長い気もするがな。",
+            "audio": "voice/advent/adv_seb18.mp3"
+        },
+        {
+            "day": 19,
+            "theme": "借りたシャツ",
+            "language": "es",
+            "original": "Rei, ¿esa camisa es mía? Ya veo. Bueno, quédatela. Te queda bastante bien, aunque las mangas te sobren por todas partes. Ven, déjame doblártelas.",
+            "ja": "レイ、それは俺のシャツか？　なるほどな。まあ、そのまま着ていろ。袖が随分余っているが、なかなか似合っているぞ。ほら、袖を折ってやる。",
+            "audio": "voice/advent/adv_seb19.mp3"
+        },
+        {
+            "day": 20,
+            "theme": "もう一度選ぶなら",
+            "language": "fr",
+            "original": "Rei, si je pouvais revenir au jour de notre rencontre, je te choisirais encore. Et cette fois, j’essaierais de t’embrasser un peu plus tôt.",
+            "ja": "レイ、もしお前と出会った日に戻れるなら、俺はもう一度お前を選ぶだろう。そして今度は、もう少し早くお前にキスをするつもりだ。",
+            "audio": "voice/advent/adv_seb20.mp3"
+        },
+        {
+            "day": 21,
+            "theme": "長い夜",
+            "language": "es",
+            "original": "Rei, se acerca la noche más larga del año. Me parece una excelente excusa para acostarnos temprano y quedarnos despiertos hablando y abrazándonos. Mañana ya discutiremos quién ha dormido menos.",
+            "ja": "レイ、一年で最も長い夜が近づいているな。早めにベッドに入って、抱き合いながら夜更かしするには、いい口実じゃないか。どちらの睡眠時間が短かったかは、明日議論しよう。",
+            "audio": "voice/advent/adv_seb21.mp3"
+        },
+        {
+            "day": 22,
+            "theme": "二人の習慣",
+            "language": "es",
+            "original": "Quiero que tengamos nuestras propias tradiciones, Rei. Nuestro modo de celebrar la Navidad, nuestros platos favoritos, nuestras bromas absurdas. Una casa en la que cada pequeño detalle cuente algo de nosotros.",
+            "ja": "レイ、俺たちだけの習慣を作っていきたい。俺たちなりのクリスマスの祝い方、好きな料理、くだらない冗談。家の中の小さなもの一つ一つに、二人の思い出があるような暮らしがしたいんだ。",
+            "audio": "voice/advent/adv_seb22.mp3"
+        },
+        {
+            "day": 23,
+            "theme": "明日の約束",
+            "language": "es",
+            "original": "Rei, mañana por la noche quiero tenerte para mí un buen rato. He preparado algo especial. Y no, no pienso darte ninguna pista. Conociéndote, acabarías deduciéndolo todo antes de que llegara la Navidad.",
+            "ja": "レイ、明日の夜は少し長めに俺に付き合ってくれ。特別なものを用意しているんだ。いや、ヒントはやらん。お前のことだから、クリスマスが来る前に全部推理してしまうだろう。",
+            "audio": "voice/advent/adv_seb23.mp3"
+        },
+        {
+            "day": 24,
+            "theme": "二人で生きる、クリスマス",
+            "titleOriginal": "La Navidad de nuestra vida",
+            "language": "es",
+            "original": "Rei, ven aquí. He terminado de tocar.\n\n¿Tienes frío? Espera, voy a acercarte la manta.\n\nAquí tienes tu chocolate. Ten cuidado, todavía está caliente.\n\n¿El tiramisú? Sí, lo he preparado yo. Y esta vez espero que mi parte no termine en el suelo.\n\nAnda, siéntate conmigo.\n\nQué tranquila está la ciudad esta noche…\n\nRei, dame la mano un momento.\n\nMe gusta cómo cambia de color tu anillo con las luces del árbol. Recuerdo perfectamente el día en que lo elegimos.\n\nA veces me sorprende pensar en todas las cosas que hemos vivido juntos.\n\nNuestras conversaciones interminables, los viajes, las noches leyendo cada uno su libro, aquella vez que bailamos descalzos…\n\nY todas esas ocasiones en las que has conseguido hacerme reír cuando pretendía mantenerme serio.\n\nNo cambiaría nada de eso.\n\n¿Sabes, Rei?\n\nAntes de conocerte, tenía una idea bastante clara de cómo quería vivir.\n\nTenía mis responsabilidades, mis principios, mis aficiones. No me faltaban cosas que hacer ni motivos para levantarme cada mañana.\n\nPero ahora hay algo que antes no tenía.\n\nCuando descubro un lugar hermoso, quiero enseñártelo.\n\nCuando leo algo interesante, pienso en lo que dirías.\n\nCuando preparo algo de comer, me pregunto si te gustará.\n\nY cuando vuelvo a casa, tengo ganas de abrir la puerta y pronunciar tu nombre.\n\nRei.\n\nMe gusta decirlo.\n\nMe gusta que levantes la mirada cuando te llamo. Me gusta escucharte decir el mío.\n\nSon cosas pequeñas, lo sé. Pero son precisamente esas cosas las que quiero conservar durante el resto de mi vida.\n\nNo necesito que seas perfecta.\n\nNo necesito que estés siempre de buen humor, que tengas todas las respuestas ni que sepas exactamente qué hacer con tu futuro.\n\nQuiero estar contigo tal como eres.\n\nY quiero que, dentro de muchos años, sigamos teniendo curiosidad el uno por el otro.\n\nQue todavía me preguntes qué estoy leyendo.\n\nQue sigamos discutiendo sobre asuntos que nadie más entendería.\n\nQue todavía me robes las camisas.\n\nY que yo siga teniendo ganas de besarte cuando te encuentre distraída, haciendo cualquier cosa.\n\nVen un poco más cerca.\n\nEso es.\n\nRei, me has dicho alguna vez que quieres hacerme feliz.\n\nPues bien, hay algo que quiero pedirte esta Navidad.\n\nQuiero que tú también seas feliz.\n\nNo quiero recibir toda esa felicidad sin poder compartirla contigo.\n\nSi alguna vez te preguntas qué puedes hacer por mí, recuerda esto: me gusta verte disfrutar de tu propia vida.\n\nQuiero verte descubrir cosas, reír, descansar, viajar, enamorarte de nuevos lugares y dedicarte a todo aquello que despierte tu curiosidad.\n\nY quiero estar a tu lado mientras lo haces.\n\nNo delante de ti, decidiendo tu camino.\n\nNi detrás, esperando a que vuelvas.\n\nA tu lado.\n\nRei, quiero llamar futuro a todos los años que te quedan por vivir.\n\nY si algún día, cuando seamos viejos, me preguntas si volvería a elegirte…\n\nEspero poder responderte exactamente lo mismo que esta noche.\n\nSí.\n\nSin ninguna duda.\n\nVen. Déjame besarte.\n\n…\n\nTodavía queda un rato para medianoche.\n\n¿Bailamos?\n\nNo hace falta que te pongas los zapatos. Ya sabes que prefiero bailar contigo así.\n\nDame la mano.\n\nApóyate en mí.\n\nNo tenemos ninguna prisa.\n\n…\n\nRei.\n\nJe t’aime.\n\nJe veux vieillir à tes côtés, sans jamais cesser d’être amoureux de toi.\n\nEt même lorsque nos cheveux auront blanchi, j’espère pouvoir encore te prendre la main et te demander de danser avec moi.\n\n…\n\nFeliz Navidad, Rei.\n\nGracias por formar parte de mi vida.\n\nY ahora ven aquí otra vez.\n\nTodavía no he terminado de besarte.",
+            "ja": "レイ、こっちへ来い。弾き終わったぞ。\n\n寒くないか？　待っていろ、毛布を寄せてやる。\n\nほら、ココアだ。まだ熱いから気をつけろ。\n\nティラミスか？　ああ、俺が作った。今回は俺の取り分が床に落ちないことを願っているがな。\n\nほら、隣に座れ。\n\n今夜は街も随分と静かだな……。\n\nレイ、少し手を寄越せ。\n\nツリーの灯りで指輪の色が変わるのが綺麗だな。二人でこれを選んだ日のことは、今でもよく覚えている。\n\n時々、俺たちが一緒に過ごしてきた時間を思い返して、随分色々なことがあったものだと思うんだ。\n\nいつまでも終わらない会話、旅行、互いに別々の本を読んで過ごした夜、裸足で踊ったあの日……。\n\nそれに、俺が真面目な顔をしていようとするたびに、お前に笑わされたこともな。\n\nどれ一つとして、変えたいとは思わん。\n\nなあ、レイ。\n\nお前と出会う前、俺は自分がどう生きたいのか、随分とはっきり分かっているつもりだった。\n\n果たすべき責任も、自分の信念も、趣味もあった。することに困ったこともなければ、朝起きる理由に困ったこともない。\n\nだが今は、以前の俺にはなかったものがある。\n\n美しい場所を見つければ、お前にも見せたいと思う。\n\n面白いものを読めば、お前なら何と言うだろうかと考える。\n\n何か料理を作れば、お前の口に合うかが気になる。\n\nそして帰宅する時には、扉を開けて、お前の名前を呼びたくなる。\n\nレイ。\n\n……呼ぶのが好きなんだ。\n\n俺が名前を呼んだ時に、お前が顔を上げるのも好きだ。お前が俺の名前を呼ぶ声も好きだ。\n\n些細なことだとは分かっている。\n\nだが、俺がこれからの人生で大切にしていきたいのは、そういうものなんだ。\n\n完璧なお前を求めているわけじゃない。\n\nいつも機嫌よくしている必要も、あらゆることに答えを持っている必要も、自分の未来について明確な計画を持っている必要もない。\n\n今のお前と一緒にいたいんだ。\n\nそして何十年経っても、互いに対する好奇心を失わずにいたい。\n\n俺が何を読んでいるのか、お前には相変わらず尋ねてほしい。\n\n他の人間には理解できないような話題について、二人で議論していたい。\n\n俺のシャツも、相変わらず勝手に持っていくんだろうな。\n\nそして俺は、何かに夢中になっているお前を見つけるたびに、キスがしたくなるような男でいたい。\n\nもう少しこっちへ来い。\n\n……そうだ。\n\nレイ。\n\n以前、お前は俺を幸せにしたいと言ってくれただろう。\n\nなら、今年のクリスマスに一つだけ、俺から頼みたいことがある。\n\nお前にも幸せでいてほしい。\n\n俺はその幸福を一人で受け取るだけではなく、お前と分け合いたいんだ。\n\n俺のために何ができるかと考えることがあったら、これを覚えておいてくれ。\n\n俺は、お前が自分の人生を楽しんでいる姿を見るのが好きだ。\n\n何かを発見して、笑って、休んで、旅をして、知らない土地を好きになって、好奇心を刺激されるものに存分に没頭してほしい。\n\nそして、その時間をお前の隣で過ごしたい。\n\nお前の前に立って、進む道を決めるのではなく。\n\n後ろに立って、帰ってくるのを待つのでもなく。\n\n隣を歩きたいんだ。\n\nレイ。\n\nお前の余生を、俺の未来と呼びたい。\n\nいつか二人とも年老いて、もう一度俺に選ぶ機会があったならどうするかと、お前に尋ねられたら……。\n\n今夜と同じ答えを返したい。\n\nああ。\n\n何の迷いもなく、お前を選ぶ。\n\n来い。キスをさせてくれ。\n\n……。\n\nまだ日付が変わるまで少し時間があるな。\n\n踊るか？\n\n靴は履かなくていい。俺はこうして裸足でお前と踊るのが好きなんだ。\n\n手を寄越せ。\n\n俺にもたれていろ。\n\n何も急ぐ必要はない。\n\n……。\n\nレイ。\n\n愛してる。\n\nお前に恋をすることをやめないまま、お前の隣で歳を重ねたい。\n\n互いに白髪になっても、こうしてお前の手を取って、一緒に踊ろうと誘える俺でいたい。\n\n……。\n\nメリークリスマス、レイ。\n\n俺の人生に来てくれて、ありがとう。\n\nさあ、もう一度こっちへ来い。\n\nまだキスが足りていないんだ。",
+            "audio": "voice/advent/adv_seb24.mp3",
+            "scene": "クリスマスイブ、午後11時過ぎのマドリード。\n夕食を終えた二人。窓の外には冬の街並みが広がり、リビングにはクリスマスツリーの灯りとピアノの音が響いている。\nセバスは白いシャツにダークネイビーのスラックス。シャツの袖を軽く捲り、左手の薬指にはアレキサンドライトの指輪。\nピアノを弾き終えると、二人分のココアを用意してソファへ向かう。テーブルにはティラミスと、手書きの手紙、小さな贈り物。\n今夜は仕事も時計も気にせず、二人だけで過ごす。",
+            "images": {
+                "piano": null,
+                "sofa": null
+            },
+            "cues": {
+                "sofa": null,
+                "fade": null,
+                "card": null
+            }
+        }
+    ]
 };
