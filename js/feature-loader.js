@@ -109,7 +109,7 @@
 
     if (!document.querySelector('script[data-haven-diga]')) {
         const digaScript = document.createElement("script");
-        digaScript.src = "js/private-note.js?v=4";
+        digaScript.src = "js/private-note.js?v=5";
         digaScript.dataset.havenDiga = "";
         document.body.appendChild(digaScript);
     }

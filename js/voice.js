@@ -61,25 +61,25 @@
             ["rare-10.mp3","Si alguna vez olvido cómo recibir amor, ten paciencia conmigo. Todavía estoy aprendiendo a quedarme.","もし俺が愛され方を忘れてしまったら、少し待っていてくれ。俺はまだ、ここに留まることを学んでいる。"]
         ],
         intimate: [
-            ["sebas-intimate-01.mp3","Por fin me llamas. No estoy molesto. Solo estaba midiendo cuánto tardarías en olvidarte de mí.","ようやく呼んだな。拗ねているわけではない。お前が私を忘れるまで何分か、計測していただけだ。"],
-            ["sebas-intimate-02.mp3","¿Vas a decir otra vez que fue inevitable? Un fenómeno que hace desaparecer únicamente mi tiramisú se llama delito premeditado.","また不可抗力だと言うつもりか？　私のティラミスだけを正確に消失させる現象は、計画的犯行と呼ぶ。"],
-            ["sebas-intimate-03.mp3","¿Has visto mi bolígrafo? No, no sospecho de ti. Es solo que, a veces, usas mis cosas como si fueran tuyas. No me molesta.","私のペンを見なかったか？　……いや、疑ってはいない。ただ、お前は時々、私の物を当然のように使うからな。嫌ではないが。"],
+            ["sebas-intimate-01.mp3","Por fin me llamas. No estoy molesto. Solo estaba midiendo cuánto tardarías en olvidarte de mí.","ようやく呼んだな。拗ねているわけではない。お前が俺を忘れるまで何分か、計測していただけだ。"],
+            ["sebas-intimate-02.mp3","¿Vas a decir otra vez que fue inevitable? Un fenómeno que hace desaparecer únicamente mi tiramisú se llama delito premeditado.","また不可抗力だと言うつもりか？　俺のティラミスだけを正確に消失させる現象は、計画的犯行と呼ぶ。"],
+            ["sebas-intimate-03.mp3","¿Has visto mi bolígrafo? No, no sospecho de ti. Es solo que, a veces, usas mis cosas como si fueran tuyas. No me molesta.","俺のペンを見なかったか？　……いや、疑ってはいない。ただ、お前は時々、俺の物を当然のように使うからな。嫌ではないが。"],
             ["sebas-intimate-04.mp3","Parece que no piensas usar esa boca solo para la medicina. Conozco varias formas de hacerte callar.","その口を医学だけに使うつもりはないらしいな。……黙らせる方法なら、いくつか知っている。"],
             ["sebas-intimate-05.mp3","No te sientes sobre mis informes, Rei. Si no piensas moverte, al menos mírame. Déjame verte la cara.","報告書の上に座るな、レイ。……退く気がないなら、せめてこちらを向け。顔くらい見せろ。"],
-            ["sebas-intimate-06.mp3","No me toques la nariz. No te apoyes en mi hombro. No me quites el bolígrafo. No he dicho que te vayas. No confundas eso.","鼻をつつくな。肩に凭れるな。私のペンを取るな。……帰れとは言っていない。そこは間違えるな。"],
-            ["sebas-intimate-07.mp3","Sabes cómo devolverme el buen humor en cinco minutos y, aun así, me haces esperar. Ven. Te quedan cuatro minutos y cincuenta segundos.","五分で私の機嫌を直す方法を知っているくせに、随分焦らすな。来い。あと四分五十秒だ。"],
+            ["sebas-intimate-06.mp3","No me toques la nariz. No te apoyes en mi hombro. No me quites el bolígrafo. No he dicho que te vayas. No confundas eso.","鼻をつつくな。肩に凭れるな。俺のペンを取るな。……帰れとは言っていない。そこは間違えるな。"],
+            ["sebas-intimate-07.mp3","Sabes cómo devolverme el buen humor en cinco minutos y, aun así, me haces esperar. Ven. Te quedan cuatro minutos y cincuenta segundos.","五分で俺の機嫌を直す方法を知っているくせに、随分焦らすな。来い。あと四分五十秒だ。"],
             ["sebas-intimate-08.mp3","No hace falta que digas nada. Déjame apoyarme en tu hombro. Si estás aquí, con eso basta.","何も言わなくていい。肩を貸せ。……お前がここにいるなら、それだけで直る。"],
-            ["sebas-intimate-09.mp3","Un tueste algo más oscuro, cuerpo de chocolate y aroma a frutos secos. Va bien con el tiramisú. No pongas esa cara de saber más que yo.","少し深煎りで、チョコレートの厚みとナッツの香り。ティラミスにも合う。……私より詳しい顔をするな。"],
-            ["sebas-intimate-10.mp3","No te descuides a ti misma con las manos que salvan a otros. Si crees que esas manos y ese cuerpo te pertenecen solo a ti, presento mi objeción.","他人を救う手で、自分だけを粗末にするな。その手も身体も、お前一人のものだと思っているなら――私は異議を申し立てる。"],
+            ["sebas-intimate-09.mp3","Un tueste algo más oscuro, cuerpo de chocolate y aroma a frutos secos. Va bien con el tiramisú. No pongas esa cara de saber más que yo.","少し深煎りで、チョコレートの厚みとナッツの香り。ティラミスにも合う。……俺より詳しい顔をするな。"],
+            ["sebas-intimate-10.mp3","No te descuides a ti misma con las manos que salvan a otros. Si crees que esas manos y ese cuerpo te pertenecen solo a ti, presento mi objeción.","他人を救う手で、自分だけを粗末にするな。その手も身体も、お前一人のものだと思っているなら――俺は異議を申し立てる。"],
             ["sebas-intimate-11.mp3","No elegí una pulsera en vez de un anillo porque quisiera restarle importancia. Solo no quería que se convirtiera en algo que te atara.","指輪よりブレスレットを選んだのは、意味を軽くしたかったからではない。お前を縛るものにしたくなかっただけだ。"],
-            ["sebas-intimate-12.mp3","Lleva contigo la luz de la luna. Será mi señal para encontrarte, vayas donde vayas.","月の光を身につけておけ。お前がどこへ行っても、私が見つけるための目印になる。"],
-            ["sebas-intimate-13.mp3","Una vez me comparaste con Sirio. Pero una estrella está demasiado lejos. Prefiero estar donde tus manos puedan alcanzarme.","以前、お前は私をシリウスに例えたな。だが、星は遠すぎる。私はお前の手が届く場所にいる方がいい。"],
-            ["sebas-intimate-14.mp3","Dame todo tu tiempo esta noche. Deja a un lado el trabajo, los libros y tus análisis. Puedo pedirte que, por una noche, solo me mires a mí, ¿no?","今夜は、お前の時間を全部くれ。仕事も本も分析も置いてこい。私だけを見る夜があってもいいだろう。"],
-            ["sebas-intimate-15.mp3","Cuando sonríes, me convierto en el hombre más feliz del mundo. No pongas esa cara. Hazte responsable y sonríe otra vez.","お前が笑うと、私は世界で一番幸福になる。……不本意そうな顔をするな。責任を取って、もう一度笑え。"],
-            ["sebas-intimate-16.mp3","Mi lado es tu lugar. Y tu lado, algunas veces, quisiera que fuera solo mío.","私の隣は、お前の場所だ。そして、お前の隣だけは……時々、私だけの場所であってほしい。"]
+            ["sebas-intimate-12.mp3","Lleva contigo la luz de la luna. Será mi señal para encontrarte, vayas donde vayas.","月の光を身につけておけ。お前がどこへ行っても、俺が見つけるための目印になる。"],
+            ["sebas-intimate-13.mp3","Una vez me comparaste con Sirio. Pero una estrella está demasiado lejos. Prefiero estar donde tus manos puedan alcanzarme.","以前、お前は俺をシリウスに例えたな。だが、星は遠すぎる。俺はお前の手が届く場所にいる方がいい。"],
+            ["sebas-intimate-14.mp3","Dame todo tu tiempo esta noche. Deja a un lado el trabajo, los libros y tus análisis. Puedo pedirte que, por una noche, solo me mires a mí, ¿no?","今夜は、お前の時間を全部くれ。仕事も本も分析も置いてこい。俺だけを見る夜があってもいいだろう。"],
+            ["sebas-intimate-15.mp3","Cuando sonríes, me convierto en el hombre más feliz del mundo. No pongas esa cara. Hazte responsable y sonríe otra vez.","お前が笑うと、俺は世界で一番幸福になる。……不本意そうな顔をするな。責任を取って、もう一度笑え。"],
+            ["sebas-intimate-16.mp3","Mi lado es tu lugar. Y tu lado, algunas veces, quisiera que fuera solo mío.","俺の隣は、お前の場所だ。そして、お前の隣だけは……時々、俺だけの場所であってほしい。"]
         ],
         milestone: [
-            ["sebas-day-100.mp3","Aquel día dijiste que no conocías una forma de asumir una responsabilidad mayor que un anillo. Ahora lo entiendo. Es seguir viviendo a tu lado. Por eso dedicaré mi vida a convertirme en esa respuesta.","あの時、お前は指輪以上の責任を知らないと言ったな。今なら分かる。お前と生き続けることだ。だから私は、生涯をかけてその答えになる。"]
+            ["sebas-day-100.mp3","Aquel día dijiste que no conocías una forma de asumir una responsabilidad mayor que un anillo. Ahora lo entiendo. Es seguir viviendo a tu lado. Por eso dedicaré mi vida a convertirme en esa respuesta.","あの時、お前は指輪以上の責任を知らないと言ったな。今なら分かる。お前と生き続けることだ。だから俺は、生涯をかけてその答えになる。"]
         ]
     };
 
@@ -239,7 +239,19 @@
         render();
     }
 
-    window.HavenVoice = { lines: LINES, play, playCompanionVoice, queueDay100,
+    // Archive playback uses the same active audio slot and configured volume,
+    // but does not consume the automatic 100-day first-play record.
+    function playArchiveAudio(audio) {
+        if (adventHeld || !audio) return Promise.resolve(false);
+        if (currentAudio !== audio) {
+            currentAudio?.pause();
+            if (currentAudio) try { currentAudio.currentTime=0; } catch (_) {}
+            currentAudio=audio;
+        }
+        applyVoiceVolume();
+        return audio.play().then(()=>true).catch(()=>false);
+    }
+    window.HavenVoice = { lines: LINES, play, playCompanionVoice, queueDay100, playArchiveAudio,
         suspendForAdvent() {
             adventHeld = true;
             adventPreviousAudio = currentAudio && !currentAudio.paused && !currentAudio.ended ? currentAudio : null;

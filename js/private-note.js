@@ -67,7 +67,7 @@
         const article = document.createElement("article");
         article.className = `private-note-message private-note-message--${role}`;
         const body = document.createElement("p");
-        body.textContent = text;
+        body.textContent = role === "sebas" && typeof window.havenSebasVoiceText === "function" ? window.havenSebasVoiceText(text) : text;
         const meta = document.createElement("div");
         meta.className = "private-note-message-meta";
         const stamp = document.createElement("time");
@@ -190,7 +190,7 @@
         if (promise.status === "declined") return "分かった。予定が決まらない日もある。無事に戻れば、それでいい。";
         return promise.type === "return"
             ? `${promise.label || "その時刻"}だな。分かった。気をつけて戻れ。`
-            : "約束だ。今夜は、私の隣へ戻ってこい。";
+            : "約束だ。今夜は、俺の隣へ戻ってこい。";
     }
 
     function fulfilledReply(promise) {

@@ -1,0 +1,346 @@
+/* Navigation experiment: no change to original images, palette, font or buttons. */
+body.haven-navigation-preview {
+  padding-bottom: max(84px, calc(env(safe-area-inset-bottom) + 68px));
+}
+body.haven-navigation-preview .haven-preview-header {
+  position: relative; z-index: 10; box-sizing: border-box;
+  width: min(100%, 680px); margin: 0 auto;
+  padding: max(14px, env(safe-area-inset-top)) 14px 4px;
+}
+body.splash-active .haven-preview-header { visibility: hidden; pointer-events:none; }
+.haven-preview-topbar { display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 3px 8px;}
+.haven-preview-brand {display:flex;gap:9px;align-items:center; min-width:0;}
+.haven-preview-brand-mark .orion-mark {gap:7px;height:22px;}
+.haven-preview-brand-mark .orion-mark span {width:4px;height:4px;}
+.haven-preview-name h1 {margin:0;font-size:clamp(27px,6.6vw,37px);font-weight:500;color:#f0f2f8;letter-spacing:.025em;text-shadow:0 0 18px #b9d5ff48;}
+.haven-preview-time {display:flex;align-items:flex-end;flex-direction:column;gap:2px;}
+.haven-preview-tag {font-size:9px;letter-spacing:.16em;color:#c5ad78;}
+.haven-preview-time #clock {font-size:22px;line-height:1.2;margin:0;letter-spacing:1px;font-variant-numeric:tabular-nums;color:rgba(244,246,251,.9);}
+.haven-room-tabs {
+  display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;box-sizing:border-box;
+  border:1px solid rgba(175,199,231,.16);border-radius:16px;
+  background:linear-gradient(180deg,rgba(18,29,48,.56),rgba(3,8,17,.72));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.haven-room-tabs .nav-button {
+  display:flex;align-items:center;justify-content:center;gap:9px;min-height:43px;min-width:0;padding:8px;
+  font-family:Georgia, "Times New Roman",serif;font-size:13px;
+  background:transparent;border:1px solid transparent;border-radius:11px;color:rgba(202,216,237,.74);
+  box-shadow:none; letter-spacing:.045em;
+}
+.haven-room-tabs .nav-button.active {
+  color:rgba(255,244,207,.96);border-color:rgba(231,202,120,.34);
+  background:linear-gradient(145deg,rgba(231,202,120,.10),rgba(74,107,158,.075)),rgba(7,14,27,.52);
+  box-shadow:inset 0 0 0 1px rgba(226,235,250,.025),0 0 22px rgba(102,144,207,.09);
+}
+.haven-room-tabs .nav-icon {width:25px;height:20px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;}
+.haven-room-tabs .nav-icon circle {fill:currentColor;stroke:none;}
+.haven-room-tabs .active .nav-icon {color:#f1da99;filter:drop-shadow(0 0 5px #e7ca7847);}
+.haven-weather-slot {margin:9px 0 0;}
+body.haven-navigation-preview .haven-weather-slot .weather-location {width:100%;font-size:10px;justify-content:flex-start;margin:0 4px 5px;}
+body.haven-navigation-preview .haven-weather-slot #weather-card {
+  width:100%;margin:0; padding:9px 13px;border-radius:15px;text-align:left;cursor:pointer;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:"icon temperature pressure" "icon level humidity" "comment comment comment";
+  gap:2px 10px;
+}
+body.haven-navigation-preview .haven-weather-slot #weather-icon {font-size:28px;}
+body.haven-navigation-preview .haven-weather-slot #temperature {font-size:23px;}
+body.haven-navigation-preview .haven-weather-slot #pressure {font-size:11px;text-align:right;margin:0;}
+body.haven-navigation-preview .haven-weather-slot #humidity {font-size:11px;}
+body.haven-navigation-preview .haven-weather-slot #pressure-level {font-size:12px;}
+body.haven-navigation-preview .haven-weather-slot #weather-comment {margin:4px 0 0;padding-top:5px;font-size:12px;line-height:1.5;}
+body.haven-navigation-preview #appPages,body.haven-navigation-preview .app-page {min-height:0;}
+body.haven-navigation-preview .haven-home {min-height:0;padding:8px clamp(14px,4vw,30px) 13px; gap:15px;
+  width:min(100%,1100px); margin:auto;align-items:start;}
+body.haven-navigation-preview .haven-presence #sebas {max-height: min(64vh,640px);object-fit:cover;}
+body.haven-navigation-preview .haven-presence #message {margin-top:12px;min-height:1.9em;}
+body.haven-navigation-preview .haven-dashboard {width:100%;}
+body.haven-navigation-preview .sleep-page-shell {margin:0 auto 10px;padding:8px 0 12px;}
+body.haven-navigation-preview .sleep-page-header {margin:0 0 10px;}
+body.haven-navigation-preview .sleep-page-header h1 {font-size:28px;margin:1px 0 3px;}
+body.haven-navigation-preview .sleep-page-header .orion-mark {height:15px;}
+body.haven-navigation-preview .sleep-page-header .page-kicker {display:none;}
+body.haven-navigation-preview .sleep-page-header p {font-size:12px;}
+body.haven-navigation-preview .sleep-page-shell > .page-back-button {margin-top:15px;}
+body.haven-navigation-preview .haven-side-rail {position:absolute;top:10px;right:3px;bottom:auto;z-index:3;}
+.haven-preview-work-summary {
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;width:100%;gap:10px;min-height:52px;
+  text-align:left;margin:0;padding:10px 13px;border:1px solid rgba(231,202,120,.22);border-radius:15px;
+  background:linear-gradient(145deg,rgba(12,25,45,.4),rgba(3,8,17,.6));color:#e9effa;
+  box-shadow:0 8px 25px #0005;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.haven-preview-work-summary strong {font-size:14px;font-weight:500;display:block;letter-spacing:.06em;}
+.haven-preview-work-summary small {font-size:11px;color:#b9c8df;display:block;margin-top:3px;}
+.haven-preview-work-symbol {font-size:25px;color:#e7ca78;line-height:1;}
+#previewWorkTime {font-size:14px;color:#e0e7f2;font-variant-numeric:tabular-nums;}
+body.haven-navigation-preview .bottom-nav {bottom:max(8px,env(safe-area-inset-bottom));z-index:10005;}
+body.haven-navigation-preview .bottom-nav .nav-label {font-size:12px;}
+body.haven-navigation-preview .bottom-nav .nav-button {min-height:50px;}
+body.haven-navigation-preview .haven-preview-sheet {
+  position:fixed;inset:auto 0 max(0px,env(safe-area-inset-bottom));width:min(100%,680px);
+  box-sizing:border-box;max-width:none;max-height:min(88dvh,760px);padding:0;margin:0 auto;
+  border:1px solid rgba(175,199,231,.24);border-bottom:0;border-radius:24px 24px 0 0;
+  color:#f0f2f8;background:linear-gradient(155deg,rgba(16,32,55,.98),rgba(4,11,24,.99));
+  box-shadow:0 -20px 55px #0008;overflow:auto;overscroll-behavior:contain;
+}
+body.haven-navigation-preview .haven-preview-sheet[open]{animation:havenSheetUp .24s cubic-bezier(.2,.75,.2,1) both;}
+.haven-preview-sheet::backdrop {background:rgba(2,7,17,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+.haven-preview-sheet-body {padding:8px 16px 18px;box-sizing:border-box;}
+.haven-sheet-grip {height:4px;width:36px;border-radius:3px;background:rgba(202,216,237,.32);margin:0 auto 7px;}
+.haven-sheet-header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px;}
+.haven-sheet-header h2 {margin:2px 0 0;font-size:26px;font-weight:500;letter-spacing:.02em;}
+.haven-sheet-kicker {font-size:10px;letter-spacing:.22em;color:#c5ad78;}
+.haven-sheet-close {margin:0;padding:0;width:42px;height:42px;min-width:42px;border-radius:50%;font-size:25px;background:#081326;border:1px solid #9ab5d84d;}
+.haven-preview-sheet .haven-work-frame {margin:0 auto;width:100%;max-width:540px;}
+.haven-preview-sheet .session-card {margin:0 auto;width:100%;}
+.haven-preview-weekly {display:block;width:100%;max-width:500px;margin:12px auto 0;padding:12px;border:1px solid #e7ca7838;background:#0b1729;color:#dce7f6;font-size:13px;}
+body.haven-navigation-preview.haven-preview-sheet-open{overflow:hidden;}
+body.haven-navigation-preview .haven-preview-settings-content .settings-page-shell {margin:0 auto;width:100%;padding:0;box-sizing:border-box;}
+.haven-preview-hide-heading {display:none!important;}
+/* The original notebook paper and Diga conversation interface keep their design.
+   Only the presentation changes: slide up from the lower edge, just like Ryadom. */
+body.haven-navigation-preview .huella-overlay:not([hidden]),
+body.haven-navigation-preview .private-note-overlay:not([hidden]) {
+  align-items:end!important;justify-items:center!important;
+  padding: max(8px,env(safe-area-inset-top)) 5px max(0px,env(safe-area-inset-bottom))!important;
+}
+body.haven-navigation-preview .huella-journal {
+  max-height:88dvh!important;border-radius:24px 24px 0 0!important;
+  animation:havenSheetUp .24s cubic-bezier(.2,.75,.2,1) both!important;
+}
+body.haven-navigation-preview .private-note-app {
+  width:min(100%,500px)!important;max-height:82dvh!important;border-radius:24px 24px 0 0!important;
+  animation:havenSheetUp .24s cubic-bezier(.2,.75,.2,1) both!important;
+}
+@keyframes havenSheetUp {from {transform:translateY(35px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(max-width:900px){
+  body.haven-navigation-preview .haven-home {display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 14px 12px;}
+  body.haven-navigation-preview .haven-presence {width:min(100%,560px);}
+  body.haven-navigation-preview .haven-dashboard {width:min(100%,560px);}
+}
+@media(max-width:520px){
+  body.haven-navigation-preview .haven-presence #sebas {width:100%;max-height:min(36dvh,360px);aspect-ratio:1/1;object-fit:cover;object-position:50% 40%;}
+  body.haven-navigation-preview .haven-presence-visual{width:100%;}
+  body.haven-navigation-preview .haven-side-rail{top:7px;right:4px;gap:5px;}
+  body.haven-navigation-preview .sleep-visual #sleepSebas {max-height:38dvh;object-fit:cover;}
+  body.haven-navigation-preview .bottom-nav .nav-label {font-size:11.5px;}
+}
+@media(prefers-reduced-motion:reduce){body.haven-navigation-preview .haven-preview-sheet[open],body.haven-navigation-preview .huella-journal,body.haven-navigation-preview .private-note-app{animation:none!important;}}
+/* A filter on body creates a containing block for fixed elements in Safari and
+   Chrome. Keep the original gentle room-light effect on the sky, not body. */
+body.haven-navigation-preview {animation:none!important;filter:none!important;overflow-x:hidden;}
+body.haven-navigation-preview .moonlight-sky {animation:roomLight 6s infinite alternate;}
+body.haven-navigation-preview .haven-room-background{transform:none;}
+body.splash-active.haven-navigation-preview .bottom-nav {visibility:hidden;pointer-events:none;}
+body.haven-navigation-preview .haven-preview-header {padding-top:max(12px,env(safe-area-inset-top));}
+@media(min-width:901px){
+  body.haven-navigation-preview .haven-home {grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);max-width:890px;align-items:center;}
+  body.haven-navigation-preview .haven-presence-visual {width:min(100%,430px);}
+}
+@media(max-width:520px){
+  body.haven-navigation-preview .haven-presence-visual {width:min(100%,40dvh);}
+  body.haven-navigation-preview .haven-presence #sebas {width:100%;max-height:none;aspect-ratio:1;}
+  body.haven-navigation-preview .sleep-visual #sleepSebas {width:min(100%,38dvh);aspect-ratio:1;max-height:none;object-fit:cover;}
+}
+@media(prefers-reduced-motion:reduce){body.haven-navigation-preview .moonlight-sky{animation:none;}}
+/* Photo should be a portrait, not a second navigation bar. The unique
+   companion-day badge and real activity label remain. */
+body.haven-navigation-preview #openHuella,
+body.haven-navigation-preview #openPrivateNote,
+body.haven-navigation-preview #openAdventIcon{display:none!important;}
+body.haven-navigation-preview #adventInvitation {margin:4px auto 10px;max-width: min(100%,500px);}
+body.haven-navigation-preview .huella-mode-tabs {display:grid;grid-template-columns:1fr 1fr 1.55fr;gap:5px;}
+body.haven-navigation-preview .huella-mode-tabs button {min-width:0;padding:9px 7px;line-height:1.25;min-height:42px;font-size:13px;}
+#huellaEventsTab {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;}
+#huellaEventsTab small {font-size:10px;opacity:.83;}
+.haven-efemerides[hidden]{display:none!important;}
+.haven-efemerides {position:relative;z-index:2;margin:0 13px 0;padding:23px 34px 32px;color:#243852;}
+.efemerides-header span {color:#786340;letter-spacing:.16em;font:500 11px Georgia,serif;}
+.efemerides-header h3 {font:500 25px Georgia,"Yu Mincho",serif;margin:4px 0 8px;color:#243852;}
+.efemerides-header p {margin:0 0 18px;color:#4b586a;line-height:1.7;font:400 15px Georgia,"Yu Mincho",serif;}
+.efemerides-list {display:grid;gap:13px;}
+.efemerides-entry.settings-panel {
+  position:relative;margin:0!important;padding:16px 16px 14px!important;border:1px solid #9a8759!important;
+  border-radius:12px!important;background:linear-gradient(145deg,#142843,#091525)!important;
+  color:#edf1f7!important;box-shadow:0 6px 16px #17243824!important;backdrop-filter:none!important;
+}
+.efemerides-entry .efemerides-date{display:block;margin:0 0 9px;color:#d7bd85;font:500 11px Georgia,serif;letter-spacing:.17em;}
+.efemerides-entry .settings-section-heading {margin:0 0 8px;}
+.efemerides-entry .settings-label {color:#9eafca;letter-spacing:.13em;font-size:10px;}
+.efemerides-entry h2 {font:500 19px Georgia,"Yu Mincho",serif;color:#f1e9d8;margin:6px 0 0;}
+.efemerides-entry .settings-note {color:#c1cbdc;font-size:13px;line-height:1.7;margin:8px 0 0;}
+.efemerides-entry .settings-inline-button {min-height:44px;margin-top:13px;width:100%;padding:10px;font-size:14px;}
+@media(max-width:640px){
+ body.haven-navigation-preview .huella-mode-tabs {margin-left:8px;padding-inline:12px;}
+ body.haven-navigation-preview .huella-mode-tabs button {font-size:12px;padding:7px 4px;}
+ .haven-efemerides {margin:0 12px;padding:18px 10px 28px;}
+ .efemerides-header h3{font-size:22px;}
+}
+/* Notebook cards must not themselves scroll when focus returns from an event;
+   the journal owns scrolling. Avoid the legacy panel's inner clipping. */
+body.haven-navigation-preview .efemerides-entry.settings-panel {overflow:visible!important;}
+body.haven-navigation-preview .efemerides-entry.settings-panel::before,
+body.haven-navigation-preview .efemerides-entry.settings-panel::after {display:none!important;}
+
+/* Stable, width-based full-size square portraits. Safari's dynamic viewport
+   changes when its toolbar moves; never use dvh/vh for photo dimensions. */
+body.haven-navigation-preview .haven-presence-visual{width:min(100%,560px);flex:none;}
+body.haven-navigation-preview .haven-presence #sebas,
+body.haven-navigation-preview .sleep-visual #sleepSebas{
+  display:block;width:100%;height:auto;aspect-ratio:1;max-height:none;
+  object-fit:cover;transform:none!important;transition:opacity .55s ease;
+}
+body.haven-navigation-preview .sleep-visual #sleepSebas{width:min(100%,560px);}
+@media(min-width:901px){body.haven-navigation-preview .haven-presence-visual{width:min(100%,430px);}}
+@media(max-width:520px){
+ body.haven-navigation-preview .haven-presence-visual{width:100%;}
+ body.haven-navigation-preview .sleep-visual #sleepSebas{width:100%;}
+}
+body.haven-navigation-preview .companion-day-badge{
+ width:46px;min-width:46px;height:48px;min-height:48px;padding:3px 2px;
+ border-radius:7px;border-color:#a8bcd94d;background:#0b1728b8;
+ box-shadow:0 2px 8px #0003;color:#dce5f2;
+}
+body.haven-navigation-preview .companion-day-badge strong{font:16px/1 Georgia,serif;margin:2px 0;}
+body.haven-navigation-preview .companion-day-badge span,
+body.haven-navigation-preview .companion-day-badge small{font-size:9px;line-height:1.1;letter-spacing:0;}
+body.haven-navigation-preview .companion-day-detail{right:54px;top:0;bottom:auto;}
+/* Compact clock control; the original panel is visible only inside its sheet. */
+.haven-alarm-launcher{
+ display:inline-flex;align-items:center;gap:10px;margin:12px auto 0;padding:7px 13px;min-height:48px;width:auto;
+ border:1px solid #d3b97855;border-radius:14px;background:linear-gradient(145deg,#192a4399,#071122bf);
+ color:#d4ddeb;box-shadow:0 3px 14px #0003;text-align:left;letter-spacing:.025em;
+}
+.haven-alarm-launcher svg{width:27px;height:27px;fill:none;stroke:#b9a579;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;}
+.haven-alarm-launcher strong,.haven-alarm-launcher small{display:block;font-weight:400;}
+.haven-alarm-launcher strong{font:14px Georgia,serif;}
+.haven-alarm-launcher small{font-size:10px;color:#aebcd0;margin-top:2px;}
+#havenAlarmSummary{font:14px Georgia,serif;min-width:38px;text-align:right;color:#adbbce;}
+.haven-alarm-launcher.is-armed #havenAlarmSummary,.haven-alarm-launcher.is-ringing #havenAlarmSummary{color:#f2d991;}
+#havenAlarmSheet .alarm-panel{width:100%;box-sizing:border-box;margin:0 auto;padding:8px 12px 14px;background:none!important;box-shadow:none;border:0!important;backdrop-filter:none;}
+#havenAlarmSheet .alarm-panel::before,#havenAlarmSheet .alarm-panel::after{display:none!important;}
+#havenAlarmSheet .alarm-time-row,#havenAlarmSheet .alarm-toggle-row{margin:0;padding:12px 0;}
+#havenAlarmSheet .alarm-status,#havenAlarmSheet .alarm-countdown{font-size:13px;}
+#havenAlarmSheet .alarm-ringing-panel:not([hidden]){position:relative;z-index:2;}
+/* Ryadom's compact weather strip and indicators, in Haven's palette. */
+body.haven-navigation-preview .haven-weather-slot #weather-card{
+ grid-template-columns:auto minmax(0,1fr) auto;
+ grid-template-areas:"icon level temperature" "details details details" "comment comment comment";
+ gap:5px 10px;padding:9px 12px;
+}
+body.haven-navigation-preview .haven-weather-slot #weather-icon{font-size:22px;}
+body.haven-navigation-preview .haven-weather-slot #temperature{font-size:23px;white-space:nowrap;}
+body.haven-navigation-preview .haven-weather-slot #pressure-level{font-size:12px;align-self:center;}
+.haven-weather-details{grid-area:details;display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;color:#c5d3e7;font-size:11px;line-height:1.55;}
+.haven-weather-details span,.haven-weather-details div{white-space:nowrap;}
+body.haven-navigation-preview .haven-weather-slot #pressure,
+body.haven-navigation-preview .haven-weather-slot #humidity{font-size:11px;text-align:left;color:inherit;margin:0;}
+body.haven-navigation-preview .haven-weather-slot #weather-comment[hidden]{display:none!important;}
+body.haven-navigation-preview .haven-weather-slot #weather-card.is-falling{border-color:#d0b67e88;}
+body.haven-navigation-preview .haven-weather-slot #weather-comment{color:#e6d4ae;font-size:12px;}
+
+.haven-weather-details > * + *::before{content:'·';margin-right:7px;color:#a9b7c280;}
+body.haven-navigation-preview .haven-weather-slot #pressure::before,
+body.haven-navigation-preview .haven-weather-slot #humidity::before{content:'·';margin-right:7px;color:#a9b7c280;}
+#havenAlarmSheet .alarm-panel[aria-labelledby="alarmTitle"]{max-width:none;}
+body.haven-navigation-preview .haven-weather-details,
+body.haven-navigation-preview .haven-weather-slot #pressure,
+body.haven-navigation-preview .haven-weather-slot #humidity{font-size:12px;color:#c5d3e7;opacity:1;letter-spacing:0;}
+/* Vestigio: remove the projecting book spine and edge ornaments. */
+body.haven-navigation-preview .huella-journal{
+ width:min(100%,940px);box-shadow:0 24px 60px #0007,inset 0 1px 0 #fff9!important;
+ overflow-x:hidden!important;border-radius:24px 24px 0 0!important;
+}
+body.haven-navigation-preview .huella-journal::before,
+body.haven-navigation-preview .huella-journal::after,
+body.haven-navigation-preview .huella-margin-notes{display:none!important;}
+body.haven-navigation-preview .huella-header,
+body.haven-navigation-preview .huella-mode-tabs,
+body.haven-navigation-preview #huellaCalendarPanel,
+body.haven-navigation-preview .huella-toolbar,
+body.haven-navigation-preview .huella-empty,
+body.haven-navigation-preview .huella-grid,
+body.haven-navigation-preview .huella-pager{margin-left:0!important;}
+body.haven-navigation-preview #huellaCalendarPanel{padding-inline:0;}
+body.haven-navigation-preview .huella-day-sheet{margin-left:12px;}
+.haven-event-word-archive{margin:0;border:1px solid #9a8759;border-radius:12px;background:linear-gradient(145deg,#142843,#091525);color:#edf1f7;overflow:hidden;}
+.haven-event-word-archive > summary{display:flex;flex-direction:column;gap:7px;cursor:pointer;padding:16px;list-style:none;position:relative;}
+.haven-event-word-archive > summary::-webkit-details-marker,.haven-event-dialogue > summary::-webkit-details-marker{display:none;}
+.haven-event-word-archive > summary::after{content:'＋';position:absolute;right:16px;top:16px;color:#dec78f;}
+.haven-event-word-archive[open] > summary::after{content:'−';}
+.haven-event-word-archive > summary strong{font:500 19px Georgia,"Yu Mincho",serif;color:#f1e9d8;}
+.haven-event-word-archive > summary > span:last-child{font-size:13px;color:#c1cbdc;}
+.haven-event-word-body{padding:12px;border-top:1px solid #b9cce32b;}
+.haven-event-word-body label{font-size:13px;margin-right:9px;}
+#havenEventYear{min-height:42px;padding:7px 12px;border:1px solid #a68e5e;border-radius:9px;background:#0d1b2f;color:#f1e9d8;font:inherit;}
+.haven-event-archive-note{font-size:12px;line-height:1.65;color:#acbbce;margin:9px 1px 13px;}
+#havenEventRecords{display:grid;gap:8px;}
+.haven-event-dialogue{background:#0b1728;border:1px solid #93abc53b;border-radius:9px;color:#e8edf5;}
+.haven-event-dialogue > summary{display:grid;grid-template-columns:43px minmax(0,1fr) auto;gap:9px;align-items:center;padding:12px 10px;min-height:44px;box-sizing:border-box;cursor:pointer;list-style:none;font-size:14px;}
+.haven-event-record-date{font:13px Georgia,serif;color:#d0b87e;letter-spacing:.03em;}
+.haven-event-dialogue > summary small{font-size:11px;color:#adbbce;white-space:nowrap;}
+.haven-event-dialogue > summary small::after{content:' ＋';color:#d0b87e;}
+.haven-event-dialogue[open] > summary small::after{content:' −';}
+.haven-event-phase{border-top:1px solid #93abc530;padding:12px 12px 4px;}
+.haven-event-phase h4{font:500 12px Georgia,"Yu Mincho",serif;color:#d2bc85;margin:0 0 7px;}
+.haven-event-phase p{margin:0 0 12px;font:14px/1.8 Georgia,"Yu Mincho",serif;color:#e2e8f0;overflow-wrap:anywhere;}
+.haven-event-dialogue > .haven-event-archive-note{padding:0 12px;}
+/* Ryadom style: one clean strip, no icon, heading, separator line or detached
+   location label. Midnight blue and subdued gold remain Haven's palette. */
+body.haven-navigation-preview .haven-preview-time #date{margin:0;font-size:11px;letter-spacing:.045em;color:#c5cddd;}
+body.haven-navigation-preview .haven-weather-slot #weather-card{
+ grid-template-columns:minmax(0,1fr) auto;
+ grid-template-areas:"location temperature" "details details" "comment comment";
+ gap:4px 10px;padding:10px 13px;border-radius:15px;
+ font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+ background:linear-gradient(145deg,#142136e8,#0b1424ec);
+ border:1px solid #8ea7c33b;text-shadow:none;
+}
+.haven-weather-location{grid-area:location;align-self:center;min-width:0;}
+body.haven-navigation-preview #weather-card #city{font:400 12px/1.35 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;color:#ccd4df;margin:0;letter-spacing:0;text-align:left;}
+body.haven-navigation-preview .haven-weather-slot #temperature{grid-area:temperature;font:400 25px/1.15 Georgia,serif;align-self:center;color:#e8edf8;text-align:right;margin:0;}
+body.haven-navigation-preview .haven-weather-slot #weather-icon[hidden],
+body.haven-navigation-preview .haven-weather-slot #pressure-level[hidden]{display:none!important;}
+body.haven-navigation-preview .haven-weather-details{display:flex;flex-wrap:wrap;gap:2px 7px;font:400 12px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;color:#c5cddd;letter-spacing:0;}
+body.haven-navigation-preview .haven-weather-details > * + *::before{content:'・';margin:0 5px 0 0;color:#8a9ab2;}
+.haven-pressure-combined{white-space:nowrap;display:inline;}
+body.haven-navigation-preview .haven-weather-slot #pressure{display:inline;font:inherit;color:inherit;opacity:1;margin:0;}
+body.haven-navigation-preview .haven-weather-slot #pressure::before{content:none;}
+body.haven-navigation-preview .haven-weather-slot #weather-comment{border:0;padding:0;margin:0;font:400 12px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;color:#dec58b;letter-spacing:0;}
+.haven-weather-settings-humidity{margin:9px 0 0;color:#c5d3e7;font-size:13px;line-height:1.5;letter-spacing:0;}
+/* Ryadom-size strip at iPhone widths: three compact rows; weather details
+   remain readable and wrap rather than overflow on unusually narrow screens. */
+@media(max-width:520px){
+ body.haven-navigation-preview .haven-weather-slot{margin-top:7px;}
+ body.haven-navigation-preview .haven-weather-slot #weather-card{
+   padding:6px 10px;gap:1px 6px;border-radius:12px;
+   grid-template-rows:auto auto auto;min-height:0;
+ }
+ body.haven-navigation-preview #weather-card #city{font-size:10px;line-height:1.2;}
+ body.haven-navigation-preview .haven-weather-slot #temperature{font-size:20px;line-height:1;}
+ body.haven-navigation-preview .haven-weather-details{
+   display:flex;flex-wrap:wrap;column-gap:3px;row-gap:0;
+   font-size:clamp(9px,2.55vw,10.5px);line-height:1.3;
+ }
+ body.haven-navigation-preview .haven-weather-details > * + *::before{
+   content:'·';margin-right:3px;
+ }
+ body.haven-navigation-preview .haven-weather-slot #pressure,
+ body.haven-navigation-preview .haven-weather-slot #havenWeatherTrend{font-size:inherit;line-height:inherit;}
+ body.haven-navigation-preview .haven-weather-slot #weather-comment{
+   font-size:10px;line-height:1.3;margin:0;padding:0;
+ }
+}
+/* Bedroom is a quiet space: weather is exclusive to Living. Keep the
+   background weather data and settings intact for when the user returns. */
+body.haven-navigation-preview[data-haven-page="sleep"] .haven-weather-slot{display:none!important;}
+
+.haven-archive-voice-list{display:grid;gap:1px;padding:4px 10px 10px;border-top:1px solid #93abc530;}
+.haven-archive-voice-button{width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:8px 6px;background:transparent;border:0;border-bottom:1px solid #93abc522;color:#e2e8f0;font:inherit;font-size:14px;cursor:pointer;}
+.haven-archive-voice-button:last-child{border-bottom:0;}
+.haven-archive-voice-label{flex-shrink:0;font:inherit;font-size:13px;color:#dec78f;border:1px solid #9a8759;border-radius:7px;padding:5px 8px;background:transparent;}
+.haven-archive-voice-button:focus-visible,.haven-archive-milestone-controls button:focus-visible{outline:2px solid #dec78f;outline-offset:-2px;}
+.haven-archive-milestone-controls{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.haven-archive-milestone-controls button{min-height:44px;min-width:80px;cursor:pointer;}
+.haven-archive-milestone-controls output{color:#adbbce;font-size:12px;}

@@ -117,6 +117,13 @@
         }
         renderDay(entries);
     }
+    function visibleEntryBody(entry) {
+        const body=entry?.body||"";
+        // Only machine-generated weekly letters are normalized, not a personal
+        // diary or photo caption. Older stored records remain unmodified.
+        if(entry?.systemType!=="weekly-review" || typeof window.havenSebasVoiceText!=="function") return body;
+        return body.split("\n").map(line=>line.startsWith("セバス：「") ? window.havenSebasVoiceText(line) : line).join("\n");
+    }
     function renderDay(entries) {
         const items=entries.filter(x=>x.dateKey===key(selected)).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
         e.selectedTitle.textContent=format(selected); e.dayEntries.replaceChildren(); e.dayEmpty.hidden=items.length>0;
@@ -125,7 +132,7 @@
             const button=document.createElement("button"); button.type="button";
             button.innerHTML=`<span class="huella-entry-tag">${entry.entryType==="memory"?"写真":entry.entryType==="plan"?"予定":"日記"}</span><strong>${entry.title||entry.note||"記録"}</strong> ${entry.time||""}`;
             button.addEventListener("click",()=>entry.entryType==="memory"?openPhoto(entry):openEditor(entry.entryType,entry));
-            card.append(button); if(entry.body){const p=document.createElement("p");p.textContent=entry.body;card.append(p);} e.dayEntries.append(card);
+            card.append(button); if(entry.body){const p=document.createElement("p");p.textContent=visibleEntryBody(entry);card.append(p);} e.dayEntries.append(card);
         });
     }
     function switchMode(mode) {
@@ -168,7 +175,7 @@
     }
     async function savePhoto(){if(!currentPhoto)return;await put({...currentPhoto,note:e.note.value.trim(),dateKey:e.photoDate.value,updatedAt:Date.now()});closePhoto();renderAlbum();}
     async function deletePhoto(){if(!currentPhoto||!confirm("この写真をVestigioから削除しますか？"))return;await remove(currentPhoto.id);closePhoto();renderAlbum();}
-    function openEditor(type,entry=null){e.entryId.value=entry?.id||"";e.entryType.value=type;e.entryDate.value=entry?.dateKey||key(selected);e.entryTitle.value=entry?.title||"";e.entryTime.value=entry?.time||"";e.entryBody.value=entry?.body||"";e.timeField.hidden=type!=="plan";e.editorKicker.textContent=type==="plan"?"PLAN":"DIARY";e.editorTitle.textContent=entry?"記録を編集":type==="plan"?"予定を追加":"日記を書く";e.entryDelete.hidden=!entry;e.editor.hidden=false;}
+    function openEditor(type,entry=null){e.entryId.value=entry?.id||"";e.entryType.value=type;e.entryDate.value=entry?.dateKey||key(selected);e.entryTitle.value=entry?.title||"";e.entryTime.value=entry?.time||"";e.entryBody.value=visibleEntryBody(entry);e.timeField.hidden=type!=="plan";e.editorKicker.textContent=type==="plan"?"PLAN":"DIARY";e.editorTitle.textContent=entry?"記録を編集":type==="plan"?"予定を追加":"日記を書く";e.entryDelete.hidden=!entry;e.editor.hidden=false;}
     function closeEditor(){e.editor.hidden=true;e.form.reset();}
     async function saveEntry(event){event.preventDefault();const old=(await getAllEntries()).find(x=>x.id===e.entryId.value);await put({...old,id:e.entryId.value||id(),entryType:e.entryType.value,dateKey:e.entryDate.value,title:e.entryTitle.value.trim(),time:e.entryType.value==="plan"?e.entryTime.value:"",body:e.entryBody.value.trim(),createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()});selected=fromKey(e.entryDate.value);month=new Date(selected.getFullYear(),selected.getMonth(),1);closeEditor();renderCalendar();}
     async function deleteText(){if(!e.entryId.value||!confirm("この記録をVestigioから削除しますか？"))return;await remove(e.entryId.value);closeEditor();renderCalendar();}

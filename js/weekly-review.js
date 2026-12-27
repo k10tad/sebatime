@@ -140,14 +140,14 @@
         }
 
         if (summary.sleepSessions >= 1 && summary.sleepSeconds > 0 && summary.sleepSeconds / summary.sleepSessions < 5 * 3600) {
-            lines.push("睡眠はまだ足りない。今夜くらいは、私の言うことを聞いて休め。");
+            lines.push("睡眠はまだ足りない。今夜くらいは、俺の言うことを聞いて休め。");
         } else if (summary.sleepSessions >= 3) {
             lines.push("眠る時間を記録できたのはいい。身体は、後回しにする道具ではない。");
         }
 
         if (summary.promised > 0) {
             lines.push(summary.fulfilled === summary.promised
-                ? "それから、交わした約束はすべて守った。……私は、そういうお前が好きだ。"
+                ? "それから、交わした約束はすべて守った。……俺は、そういうお前が好きだ。"
                 : `交わした約束は${summary.promised}つ、そのうち${summary.fulfilled}つを守った。残りを責める気はない。次は一緒に守ろう。`);
         }
         return lines.slice(0, 3);

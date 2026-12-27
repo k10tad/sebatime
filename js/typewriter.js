@@ -27,11 +27,18 @@
         states.delete(target);
     }
 
+    function havenSebasVoiceText(value) {
+        if (typeof value !== "string") return value;
+        // First-person pronouns in Japanese speech only. Preserve compounds
+        // (私生活, 私物, 私的 etc.) and never apply to user-authored fields.
+        return value.replace(/(?:私|僕|わたし|ぼく|ワタシ|ボク)(?=たち|達|自身|らしい|より|だけ|なら|から|まで|さえ|こそ|[はがをのにもでとへかだよ、。？！!?」』\s]|$)/gu, "俺");
+    }
+
     function setHavenDialogue(targetOrId, value, options = {}) {
         const target = resolveTarget(targetOrId);
         if (!target) return;
 
-        const text = String(value ?? "");
+        const text = havenSebasVoiceText(String(value ?? ""));
         cancelHavenTypewriter(target);
 
         if (!text || options.instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -88,6 +95,7 @@
         .filter(Boolean)
         .forEach(watchDialogueTarget);
 
+    window.havenSebasVoiceText = havenSebasVoiceText;
     window.setHavenDialogue = setHavenDialogue;
     window.cancelHavenTypewriter = cancelHavenTypewriter;
 })();

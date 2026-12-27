@@ -7,6 +7,8 @@ const HAVEN_WEATHER_REFRESH_MS = 15 * 60 * 1000;
 const HAVEN_WEATHER_CACHE_MS = 30 * 60 * 1000;
 let havenWeatherRetryTimer = null;
 let havenWeatherRequest = null;
+let havenWeatherRequestLocation = null;
+const HAVEN_WEATHER_SCHEMA = 2;
 
 function normalizeHavenRegionQuery(region) {
     return String(region || "").trim().replace(/\s+/g, " ");
@@ -74,7 +76,7 @@ function readHavenWeatherCache(location) {
         const cached = JSON.parse(localStorage.getItem(HAVEN_WEATHER_CACHE_KEY));
         const matchesLocation = !cached?.locationKey
             || cached.locationKey === getHavenWeatherLocationKey(location);
-        if (cached?.current && matchesLocation && Date.now() - Number(cached.savedAt || 0) < HAVEN_WEATHER_CACHE_MS) {
+        if (cached?.schema === HAVEN_WEATHER_SCHEMA && cached?.current && matchesLocation && Date.now() - Number(cached.savedAt || 0) < HAVEN_WEATHER_CACHE_MS) {
             return cached.current;
         }
     } catch (_) {}
@@ -139,6 +141,53 @@ function applyWeatherAtmosphere(code) {
     }
 }
 
+// Ryadom display fields: weather, feels-like, three-hour pressure change,
+// UV and PM2.5. A missing value must never be rendered as a real zero.
+const HAVEN_WEATHER_LABELS = {
+    0:"快晴",1:"晴れ",2:"一部くもり",3:"くもり",45:"霧",48:"霧氷",
+    51:"弱い霧雨",53:"霧雨",55:"強い霧雨",56:"着氷性の霧雨",57:"着氷性の霧雨",
+    61:"小雨",63:"雨",65:"強い雨",66:"着氷性の雨",67:"着氷性の雨",
+    71:"小雪",73:"雪",75:"強い雪",77:"霧雪",80:"にわか雨",81:"にわか雨",
+    82:"激しいにわか雨",85:"にわか雪",86:"強いにわか雪",95:"雷雨",96:"雷雨・雹",99:"強い雷雨・雹"
+};
+function havenWeatherNumber(value) {
+    return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+function havenPressureTrend(hourly, current) {
+    const times=hourly?.time, pressures=hourly?.pressure_msl;
+    if (!Array.isArray(times)||!Array.isArray(pressures)||!current?.time) return null;
+    const index=times.findIndex(time=>time>=current.time);
+    if(index<3) return null;
+    const past=havenWeatherNumber(pressures[index-3]);
+    const now=havenWeatherNumber(current.pressure_msl ?? current.surface_pressure);
+    return past===null||now===null ? null : Number((now-past).toFixed(1));
+}
+function updateHavenWeatherLocation(location) {
+    const city=document.getElementById("city");
+    if(city) city.textContent=[location?.city,location?.prefecture].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join("・") || location?.displayName || "観測地点";
+}
+function renderHavenWeatherDetails(current) {
+    const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+    const feels=havenWeatherNumber(current?.apparent_temperature);
+    const uv=havenWeatherNumber(current?.uv_index);
+    const pm=havenWeatherNumber(current?.pm2_5);
+    const delta=havenWeatherNumber(current?.pressure_delta);
+    set("havenWeatherCondition",current ? HAVEN_WEATHER_LABELS[current.weather_code] || "天気不明" : "天気を確認中");
+    set("havenFeelsLike",feels===null?"体感 --°":("体感 "+Math.round(feels)+"°"));
+    set("havenWeatherTrend",delta===null?" -- / 3h":(" "+(delta>0?"+":"")+delta.toFixed(1)+" / 3h"));
+    set("havenUvIndex",uv===null?"UV --":("UV "+uv.toFixed(0)));
+    set("havenPm25",pm===null?"PM2.5 --":("PM2.5 "+pm.toFixed(0)+" μg/m³"));
+    const weatherCard=document.getElementById("weather-card");
+    weatherCard?.classList.toggle("is-falling",delta!==null&&delta<=-2);
+    let advice="";
+    if(uv!==null&&uv>=8) advice="紫外線がかなり強い。外では肌を守れ。";
+    else if(uv!==null&&uv>=6) advice="紫外線が強めだ。長く外にいるなら気をつけろ。";
+    else if(pm!==null&&pm>=35) advice="PM2.5が高めだ。目や喉が気になるなら無理をするな。";
+    else if(pm!==null&&pm>=15) advice="PM2.5が少し高めだ。帰ったら顔を洗っておけ。";
+    else if(delta!==null&&delta<=-2) advice="気圧が下がっている。頭が痛むなら早めに休め。";
+    return advice;
+}
+
 function renderWeather(current) {
     const temperature = document.getElementById("temperature");
     const pressure = document.getElementById("pressure");
@@ -149,22 +198,24 @@ function renderWeather(current) {
 
     if (!temperature || !pressure || !humidity || !weatherIcon || !pressureLevel || !weatherComment) return false;
 
-    const code = Number(current.weather_code);
-    const pressureValue = Number(current.pressure_msl ?? current.surface_pressure);
-    const temperatureValue = Number(current.temperature_2m);
-    const humidityValue = Number(current.relative_humidity_2m);
+    const code = havenWeatherNumber(current.weather_code);
+    const pressureValue = havenWeatherNumber(current.pressure_msl ?? current.surface_pressure);
+    const temperatureValue = havenWeatherNumber(current.temperature_2m);
+    const humidityValue = havenWeatherNumber(current.relative_humidity_2m);
 
-    if (![code, pressureValue, temperatureValue, humidityValue].every(Number.isFinite)) {
+    if (![code, pressureValue, temperatureValue].every(Number.isFinite)) {
         throw new Error("Weather data contains invalid values");
     }
 
     const presentation = getPressurePresentation(pressureValue);
-    temperature.textContent = `${Math.round(temperatureValue)}℃`;
-    pressure.textContent = `${pressureValue.toFixed(1)} hPa`;
-    humidity.textContent = `湿度 ${Math.round(humidityValue)}%`;
+    temperature.textContent = `${Math.round(temperatureValue)}°`;
+    pressure.textContent = `気圧 ${Math.round(pressureValue)}hPa`;
+    humidity.textContent = humidityValue===null ? "湿度 --%" : `湿度 ${Math.round(humidityValue)}%`;
     weatherIcon.textContent = getWeatherIcon(code);
     pressureLevel.textContent = presentation.level;
-    weatherComment.textContent = presentation.comment;
+    const advice=renderHavenWeatherDetails(current);
+    weatherComment.textContent = advice || presentation.comment;
+    weatherComment.hidden = !weatherComment.textContent;
     applyWeatherAtmosphere(code);
 
     currentWeatherCode = code;
@@ -179,22 +230,28 @@ function showWeatherUnavailable() {
     const weatherIcon = document.getElementById("weather-icon");
     const pressureLevel = document.getElementById("pressure-level");
     const weatherComment = document.getElementById("weather-comment");
-    if (temperature) temperature.textContent = "--℃";
-    if (pressure) pressure.textContent = "---- hPa";
+    if (temperature) temperature.textContent = "--°";
+    if (pressure) pressure.textContent = "気圧 --hPa";
     if (humidity) humidity.textContent = "湿度 --%";
     if (weatherIcon) weatherIcon.textContent = "✦";
     if (pressureLevel) pressureLevel.textContent = "気圧：再取得中";
-    if (weatherComment) weatherComment.textContent = "通信を確かめている。少し待て。";
+    if (weatherComment) {weatherComment.textContent = "通信を確かめている。少し待て。";weatherComment.hidden=false;}
+    renderHavenWeatherDetails(null);
     document.body.classList.remove("weather-rain", "weather-fog", "weather-snow");
 }
 
 async function loadWeather(force = false) {
-    if (havenWeatherRequest) return havenWeatherRequest;
-
     const location = typeof getHavenWeatherLocation === "function"
         ? getHavenWeatherLocation()
         : { latitude: 34.6937, longitude: 135.5023, timezone: "Asia/Tokyo" };
 
+    const locationKey=getHavenWeatherLocationKey(location);
+    updateHavenWeatherLocation(location);
+    if(havenWeatherRequest) {
+        if(havenWeatherRequestLocation===locationKey) return havenWeatherRequest;
+        await havenWeatherRequest;
+        return loadWeather(true);
+    }
     if (!force) {
         const cachedCurrent = readHavenWeatherCache(location);
         if (cachedCurrent) {
@@ -206,21 +263,24 @@ async function loadWeather(force = false) {
     const parameters = new URLSearchParams({
         latitude: String(location.latitude),
         longitude: String(location.longitude),
-        current: "temperature_2m,weather_code,pressure_msl,relative_humidity_2m",
-        timezone: String(location.timezone || "auto"),
-        forecast_days: "1"
+        current: "temperature_2m,apparent_temperature,weather_code,pressure_msl,relative_humidity_2m,uv_index",
+        hourly:"pressure_msl", past_hours:"4",forecast_hours:"4",
+        timezone: String(location.timezone || "auto")
     });
     const url = `https://api.open-meteo.com/v1/forecast?${parameters}`;
+    const airParameters=new URLSearchParams({latitude:String(location.latitude),longitude:String(location.longitude),timezone:String(location.timezone||"auto"),current:"pm2_5,us_aqi"});
+    const airUrl=`https://air-quality-api.open-meteo.com/v1/air-quality?${airParameters}`;
+    havenWeatherRequestLocation=locationKey;
 
     havenWeatherRequest = (async () => {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 12000);
 
         try {
-            const response = await fetch(url, {
-                cache: "no-store",
-                signal: controller.signal
-            });
+            const [response,airResponse] = await Promise.all([
+                fetch(url,{cache:"no-store",signal:controller.signal}),
+                fetch(airUrl,{cache:"no-store",signal:controller.signal}).catch(()=>null)
+            ]);
 
             if (!response.ok) {
                 throw new Error(`Weather request failed: ${response.status}`);
@@ -231,14 +291,17 @@ async function loadWeather(force = false) {
                 throw new Error("Weather data is missing current values");
             }
 
-            renderWeather(data.current);
+            const airData=airResponse?.ok?await airResponse.json().catch(()=>null):null;
+            const current={...data.current,pressure_delta:havenPressureTrend(data.hourly,data.current),pm2_5:havenWeatherNumber(airData?.current?.pm2_5),us_aqi:havenWeatherNumber(airData?.current?.us_aqi)};
+            if(getHavenWeatherLocationKey(getHavenWeatherLocation())!==locationKey)return;
+            renderWeather(current);
             localStorage.setItem(HAVEN_WEATHER_CACHE_KEY, JSON.stringify({
-                savedAt: Date.now(),
-                locationKey: getHavenWeatherLocationKey(location),
-                current: data.current
+                schema:HAVEN_WEATHER_SCHEMA, savedAt: Date.now(),
+                locationKey, current
             }));
             clearTimeout(havenWeatherRetryTimer);
         } catch (error) {
+            if(getHavenWeatherLocationKey(getHavenWeatherLocation())!==locationKey)return;
             let restored = false;
             try {
                 const cached = JSON.parse(localStorage.getItem(HAVEN_WEATHER_CACHE_KEY));
@@ -253,6 +316,7 @@ async function loadWeather(force = false) {
         } finally {
             clearTimeout(timeout);
             havenWeatherRequest = null;
+            havenWeatherRequestLocation = null;
         }
     })();
 

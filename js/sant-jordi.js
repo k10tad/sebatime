@@ -7,21 +7,21 @@
             book: "ホルヘ・ルイス・ボルヘス『伝奇集』",
             flower: "青紫の薔薇、一輪",
             noteEs: "Si te pierdes, iré a buscarte.",
-            noteJa: "迷ったなら、私が迎えに行く。",
+            noteJa: "迷ったなら、俺が迎えに行く。",
             reason: "知性と迷宮。そして、どこにいても必ず見つけるという約束。"
         },
         {
             book: "ライナー・マリア・リルケ『若き詩人への手紙』",
             flower: "白い薔薇、一輪",
             noteEs: "Tu soledad también tiene un lugar a mi lado.",
-            noteJa: "お前の孤独にも、私の隣に居場所がある。",
+            noteJa: "お前の孤独にも、俺の隣に居場所がある。",
             reason: "一人で考える時間を奪わず、それでも孤独にはさせないため。"
         },
         {
             book: "アルベール・カミュ『シーシュポスの神話』",
             flower: "深紅の薔薇、一輪",
             noteEs: "Incluso contra lo absurdo, elijo vivir contigo.",
-            noteJa: "不条理に抗ってでも、私はお前と生きることを選ぶ。",
+            noteJa: "不条理に抗ってでも、俺はお前と生きることを選ぶ。",
             reason: "答えのない世界でも、共に生きる意志だけは選べるから。"
         },
         {
@@ -63,7 +63,7 @@
             book: "メアリー・シェリー『フランケンシュタイン』",
             flower: "濃い紫の薔薇、一輪",
             noteEs: "Nunca llamaré monstruo a aquello que sólo pedía ser amado.",
-            noteJa: "ただ愛されたかったものを、私は怪物とは呼ばない。",
+            noteJa: "ただ愛されたかったものを、俺は怪物とは呼ばない。",
             reason: "傷や異質さを理由に、自分を怪物だと思わせないため。"
         }
     ];
@@ -105,7 +105,7 @@
             history.sort((a, b) => a.year - b.year);
             saveHistory(history);
         }
-        return record || null;
+        return record ? { ...record, noteJa: typeof window.havenSebasVoiceText === "function" ? window.havenSebasVoiceText(record.noteJa) : record.noteJa } : null;
     }
 
     function makeElement(tag, className, text) {
@@ -166,7 +166,7 @@
             makeElement("div", "sant-jordi-title", record.book),
             makeElement("div", "sant-jordi-flower", record.flower),
             makeElement("p", "sant-jordi-note", record.noteEs),
-            makeElement("p", "sant-jordi-note-ja", record.noteJa),
+            makeElement("p", "sant-jordi-note-ja", typeof window.havenSebasVoiceText === "function" ? window.havenSebasVoiceText(record.noteJa) : record.noteJa),
             makeElement("p", "sant-jordi-reason", record.reason)
         );
         giftArea.append(card);
@@ -259,5 +259,6 @@
     }
 
     window.getHavenSantJordiGift = year => getGift(year, true);
+    window.getHavenSantJordiArchivedGift = year => getGift(year, false);
     window.openHavenSantJordiHistory = openGift;
 })();
