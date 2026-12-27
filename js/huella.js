@@ -26,6 +26,7 @@
     let pendingPhotos=[];
     let pendingPreviewUrl="";
     let albumPage=0;
+    let albumRenderId=0;
     let selected = new Date();
     let month = new Date(selected.getFullYear(), selected.getMonth(), 1);
     const urls = new Set();
@@ -53,6 +54,7 @@
     }
     async function storeAction(mode, action) {
         const db = await openDb();
+        if(mode==="readwrite"&&window.HavenRestoringBackup)throw new Error("復元処理中です。");
         return new Promise((resolve,reject) => {
             const tx = db.transaction(STORE_NAME,mode);
             const result = action(tx.objectStore(STORE_NAME));
@@ -79,8 +81,11 @@
     const revoke = () => { urls.forEach(URL.revokeObjectURL); urls.clear(); };
 
     async function renderAlbum() {
+        const renderId=++albumRenderId;
+        const entries=await getAllEntries();
+        if(renderId!==albumRenderId)return;
         revoke();
-        const photos=(await getAllEntries()).filter(x=>x.entryType==="memory" && x.imageBlob instanceof Blob).sort((a,b)=>{
+        const photos=entries.filter(x=>x.entryType==="memory" && x.imageBlob instanceof Blob).sort((a,b)=>{
             const aDate=/^\d{4}-\d{2}-\d{2}$/.test(a.dateKey||"")?a.dateKey:"";
             const bDate=/^\d{4}-\d{2}-\d{2}$/.test(b.dateKey||"")?b.dateKey:"";
             if(aDate&&bDate&&aDate!==bDate)return bDate.localeCompare(aDate);
@@ -130,7 +135,9 @@
         items.forEach(entry => {
             const card=document.createElement("article"); card.className="huella-day-entry";
             const button=document.createElement("button"); button.type="button";
-            button.innerHTML=`<span class="huella-entry-tag">${entry.entryType==="memory"?"写真":entry.entryType==="plan"?"予定":"日記"}</span><strong>${entry.title||entry.note||"記録"}</strong> ${entry.time||""}`;
+            const tag=document.createElement("span");tag.className="huella-entry-tag";tag.textContent=entry.entryType==="memory"?"写真":entry.entryType==="plan"?"予定":"日記";
+            const heading=document.createElement("strong");heading.textContent=entry.title||entry.note||"記録";
+            button.append(tag,heading,document.createTextNode(` ${entry.time||""}`));
             button.addEventListener("click",()=>entry.entryType==="memory"?openPhoto(entry):openEditor(entry.entryType,entry));
             card.append(button); if(entry.body){const p=document.createElement("p");p.textContent=visibleEntryBody(entry);card.append(p);} e.dayEntries.append(card);
         });
@@ -173,13 +180,28 @@
         albumPage=0;
         await renderAlbum();
     }
-    async function savePhoto(){if(!currentPhoto)return;await put({...currentPhoto,note:e.note.value.trim(),dateKey:e.photoDate.value,updatedAt:Date.now()});closePhoto();renderAlbum();}
-    async function deletePhoto(){if(!currentPhoto||!confirm("この写真をVestigioから削除しますか？"))return;await remove(currentPhoto.id);closePhoto();renderAlbum();}
+    async function savePhoto(){if(!currentPhoto)return;await put({...currentPhoto,note:e.note.value.trim(),dateKey:e.photoDate.value,updatedAt:Date.now()});closePhoto();await renderAlbum();await renderCalendar();}
+    async function deletePhoto(){if(!currentPhoto||!confirm("この写真をVestigioから削除しますか？"))return;await remove(currentPhoto.id);closePhoto();await renderAlbum();await renderCalendar();}
     function openEditor(type,entry=null){e.entryId.value=entry?.id||"";e.entryType.value=type;e.entryDate.value=entry?.dateKey||key(selected);e.entryTitle.value=entry?.title||"";e.entryTime.value=entry?.time||"";e.entryBody.value=visibleEntryBody(entry);e.timeField.hidden=type!=="plan";e.editorKicker.textContent=type==="plan"?"PLAN":"DIARY";e.editorTitle.textContent=entry?"記録を編集":type==="plan"?"予定を追加":"日記を書く";e.entryDelete.hidden=!entry;e.editor.hidden=false;}
     function closeEditor(){e.editor.hidden=true;e.form.reset();}
     async function saveEntry(event){event.preventDefault();const old=(await getAllEntries()).find(x=>x.id===e.entryId.value);await put({...old,id:e.entryId.value||id(),entryType:e.entryType.value,dateKey:e.entryDate.value,title:e.entryTitle.value.trim(),time:e.entryType.value==="plan"?e.entryTime.value:"",body:e.entryBody.value.trim(),createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()});selected=fromKey(e.entryDate.value);month=new Date(selected.getFullYear(),selected.getMonth(),1);closeEditor();renderCalendar();}
     async function deleteText(){if(!e.entryId.value||!confirm("この記録をVestigioから削除しますか？"))return;await remove(e.entryId.value);closeEditor();renderCalendar();}
-    async function importEntries(entries,{replace=true}={}){if(replace)await clearEntries();for(const entry of entries||[])if(entry?.id)await put(entry);await renderAlbum();}
+    async function importEntries(entries,{replace=true,beforeCommit=null,render=true}={}){
+        const db=await openDb();
+        await new Promise((resolve,reject)=>{
+            const tx=db.transaction(STORE_NAME,"readwrite"),store=tx.objectStore(STORE_NAME);
+            let failed;
+            tx.oncomplete=resolve;
+            tx.onabort=()=>reject(failed||tx.error||new Error("Vestigioの保存が中断されました。"));
+            const abort=error=>{failed=error;try{tx.abort();}catch(_) {reject(error);}};
+            try {
+                if(replace)store.clear();
+                for(const entry of entries||[])if(entry?.id)store.put(entry);
+                if(beforeCommit){const pending=store.count();pending.onsuccess=()=>{try{beforeCommit();}catch(error){abort(error);}};}
+            } catch(error){abort(error);}
+        });
+        if(render){await renderAlbum();if(!e.calendar.hidden)await renderCalendar();}
+    }
 
     e.open?.addEventListener("click",openOverlay);e.close?.addEventListener("click",closeOverlay);e.albumTab?.addEventListener("click",()=>switchMode("album"));e.calendarTab?.addEventListener("click",()=>switchMode("calendar"));
     e.prevPage?.addEventListener("click",()=>{if(albumPage>0){albumPage-=1;renderAlbum();}});e.nextPage?.addEventListener("click",()=>{albumPage+=1;renderAlbum();});

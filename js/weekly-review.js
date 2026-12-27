@@ -54,6 +54,7 @@
     }
 
     function saveReviewState(next) {
+        if(window.HavenRestoringBackup)return;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     }
 
@@ -238,6 +239,7 @@
     }
 
     async function show(value = new Date(), force = false) {
+        if(window.HavenRestoringBackup)return false;
         if (saving || (!force && !canShow(value))) return false;
         saving = true;
         const summary = collect(value);

@@ -26,6 +26,7 @@
         } catch (_) { storageError = '保存記録を読み込めません。既存記録を上書きせず、字幕を表示します。'; return {years: {}, prompted: ''}; }
     }
     function save() {
+        if(window.HavenRestoringBackup)return false;
         if (storageError.startsWith('保存記録を読み込めません')) return false;
         try { localStorage.setItem(KEY, JSON.stringify(state)); storageError = ''; return true; }
         catch (_) { storageError = '開封状態を保存できません。この画面では読めますが、再読み込みすると失われる可能性があります。'; return false; }
@@ -342,6 +343,7 @@
     window.addEventListener('pagehide', () => {if(dialog.open) close({resume:false});});
     // Inline invitation only: no unsolicited modal, no focus movement.
     function invite() {
+        if(window.HavenRestoringBackup)return;
         refreshSeason();
         if (!$('adventInvitation')) return;
         const now = new Date(), date = `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`;

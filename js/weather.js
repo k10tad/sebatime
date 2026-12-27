@@ -8,6 +8,8 @@ const HAVEN_WEATHER_CACHE_MS = 30 * 60 * 1000;
 let havenWeatherRetryTimer = null;
 let havenWeatherRequest = null;
 let havenWeatherRequestLocation = null;
+let havenWeatherRetrying = false;
+let havenLastDisplayedWeatherLocation = null;
 const HAVEN_WEATHER_SCHEMA = 2;
 
 function normalizeHavenRegionQuery(region) {
@@ -74,9 +76,9 @@ function getHavenWeatherLocationKey(location) {
 function readHavenWeatherCache(location) {
     try {
         const cached = JSON.parse(localStorage.getItem(HAVEN_WEATHER_CACHE_KEY));
-        const matchesLocation = !cached?.locationKey
-            || cached.locationKey === getHavenWeatherLocationKey(location);
-        if (cached?.schema === HAVEN_WEATHER_SCHEMA && cached?.current && matchesLocation && Date.now() - Number(cached.savedAt || 0) < HAVEN_WEATHER_CACHE_MS) {
+        const matchesLocation = cached?.locationKey === getHavenWeatherLocationKey(location);
+        const age=Date.now()-Number(cached?.savedAt||0);
+        if (cached?.schema === HAVEN_WEATHER_SCHEMA && cached?.current && matchesLocation && Number.isFinite(age) && age>=0 && age<HAVEN_WEATHER_CACHE_MS) {
             return cached.current;
         }
     } catch (_) {}
@@ -123,7 +125,7 @@ function getWeatherIcon(code) {
     if (code >= 1 && code <= 3) return isNight ? "☾" : "⛅";
     if (code >= 45 && code <= 48) return "🌫";
     if (code >= 51 && code <= 67) return "🌦";
-    if (code >= 71 && code <= 77) return "❄";
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "❄";
     if (code >= 80 && code <= 99) return "🌧";
     return "☁";
 }
@@ -134,10 +136,10 @@ function applyWeatherAtmosphere(code) {
 
     if (code >= 45 && code <= 48) {
         document.body.classList.add("weather-fog");
+    } else if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+        document.body.classList.add("weather-snow");
     } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 99)) {
         document.body.classList.add("weather-rain");
-    } else if (code >= 71 && code <= 77) {
-        document.body.classList.add("weather-snow");
     }
 }
 
@@ -237,6 +239,8 @@ function showWeatherUnavailable() {
     if (pressureLevel) pressureLevel.textContent = "気圧：再取得中";
     if (weatherComment) {weatherComment.textContent = "通信を確かめている。少し待て。";weatherComment.hidden=false;}
     renderHavenWeatherDetails(null);
+    currentWeatherCode=null;
+    currentPressure=null;
     document.body.classList.remove("weather-rain", "weather-fog", "weather-snow");
 }
 
@@ -246,17 +250,19 @@ async function loadWeather(force = false) {
         : { latitude: 34.6937, longitude: 135.5023, timezone: "Asia/Tokyo" };
 
     const locationKey=getHavenWeatherLocationKey(location);
+    if(window.HavenRestoringBackup)return;
+    if(havenLastDisplayedWeatherLocation!==null && havenLastDisplayedWeatherLocation!==locationKey)showWeatherUnavailable();
+    havenLastDisplayedWeatherLocation=locationKey;
     updateHavenWeatherLocation(location);
     if(havenWeatherRequest) {
         if(havenWeatherRequestLocation===locationKey) return havenWeatherRequest;
         await havenWeatherRequest;
         return loadWeather(true);
     }
-    if (!force) {
+    if (!force && !havenWeatherRetrying) {
         const cachedCurrent = readHavenWeatherCache(location);
         if (cachedCurrent) {
-            renderWeather(cachedCurrent);
-            return true;
+            try { if(renderWeather(cachedCurrent))return true; } catch (_) { clearHavenWeatherCache(); }
         }
     }
 
@@ -293,25 +299,31 @@ async function loadWeather(force = false) {
 
             const airData=airResponse?.ok?await airResponse.json().catch(()=>null):null;
             const current={...data.current,pressure_delta:havenPressureTrend(data.hourly,data.current),pm2_5:havenWeatherNumber(airData?.current?.pm2_5),us_aqi:havenWeatherNumber(airData?.current?.us_aqi)};
-            if(getHavenWeatherLocationKey(getHavenWeatherLocation())!==locationKey)return;
+            if(window.HavenRestoringBackup||getHavenWeatherLocationKey(getHavenWeatherLocation())!==locationKey)return;
             renderWeather(current);
+            havenWeatherRetrying=false;
             localStorage.setItem(HAVEN_WEATHER_CACHE_KEY, JSON.stringify({
                 schema:HAVEN_WEATHER_SCHEMA, savedAt: Date.now(),
                 locationKey, current
             }));
             clearTimeout(havenWeatherRetryTimer);
         } catch (error) {
-            if(getHavenWeatherLocationKey(getHavenWeatherLocation())!==locationKey)return;
+            if(window.HavenRestoringBackup||getHavenWeatherLocationKey(getHavenWeatherLocation())!==locationKey)return;
+            havenWeatherRetrying=true;
             let restored = false;
             try {
-                const cached = JSON.parse(localStorage.getItem(HAVEN_WEATHER_CACHE_KEY));
-                const matchesLocation = !cached?.locationKey
-                    || cached.locationKey === getHavenWeatherLocationKey(location);
-                restored = Boolean(cached?.current) && matchesLocation && renderWeather(cached.current);
+                const current=readHavenWeatherCache(location);
+                const saved=JSON.parse(localStorage.getItem(HAVEN_WEATHER_CACHE_KEY));
+                restored=Boolean(current)&&renderWeather(current);
+                if(restored){
+                    const stamp=new Date(saved.savedAt).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+                    const comment=document.getElementById("weather-comment");
+                    if(comment){comment.textContent=`通信できない。前回取得 ${stamp} の情報だ。`;comment.hidden=false;}
+                }
             } catch (_) {}
             if (!restored) showWeatherUnavailable();
             clearTimeout(havenWeatherRetryTimer);
-            havenWeatherRetryTimer = setTimeout(loadWeather, 20000);
+            havenWeatherRetryTimer = setTimeout(()=>loadWeather(true), 20000);
             console.error("Haven weather error:", error);
         } finally {
             clearTimeout(timeout);

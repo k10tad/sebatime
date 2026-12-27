@@ -78,6 +78,7 @@
     }
 
     function saveHistory(history) {
+        if(window.HavenRestoringBackup)return;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
     }
 
@@ -190,6 +191,7 @@
     }
 
     function openGift(year = new Date().getFullYear(), create = true) {
+        if(window.HavenRestoringBackup)return;
         const history = loadHistory();
         let record = history.find(item => item.year === Number(year));
         if (!record && create) record = getGift(year, true);

@@ -154,6 +154,7 @@ function startSleepRecord() {
     if (typeof armAlarmAudio === "function") armAlarmAudio();
 
     sleepStartTime = Date.now();
+    window.HavenLifeRhythm?.recordSleepStart?.(sleepStartTime);
     localStorage.setItem(HAVEN_SLEEP_KEYS.start, String(sleepStartTime));
     localStorage.setItem(HAVEN_SLEEP_KEYS.startedAt, String(sleepStartTime));
 
@@ -187,11 +188,14 @@ function getSleepComment(recordText) {
 function stopSleepRecord() {
     if (!sleepStartTime) return;
 
-    const recordText = formatSleepTime(Date.now() - sleepStartTime);
+    const endedAt=Date.now();
+    const recordText = formatSleepTime(endedAt - sleepStartTime);
+    window.HavenLifeRhythm?.recordSleepEnd?.(sleepStartTime,endedAt);
     localStorage.setItem(HAVEN_SLEEP_KEYS.lastDuration, recordText);
     localStorage.setItem(HAVEN_SLEEP_KEYS.lastDate, new Date().toLocaleDateString());
     localStorage.removeItem(HAVEN_SLEEP_KEYS.start);
     localStorage.removeItem(HAVEN_SLEEP_KEYS.startedAt);
+    localStorage.removeItem("havenAlarmSnoozeUntil");
 
     sleepStartTime = null;
     clearSleepTimers();
@@ -217,6 +221,7 @@ function stopSleepRecord() {
 function resetSleepRecord() {
     localStorage.removeItem(HAVEN_SLEEP_KEYS.start);
     localStorage.removeItem(HAVEN_SLEEP_KEYS.startedAt);
+    localStorage.removeItem("havenAlarmSnoozeUntil");
     localStorage.removeItem(HAVEN_SLEEP_KEYS.lastDuration);
     localStorage.removeItem(HAVEN_SLEEP_KEYS.lastDate);
 

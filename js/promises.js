@@ -229,6 +229,7 @@
     }
 
     function showPromptIfNeeded() {
+        if(window.HavenRestoringBackup)return false;
         window.clearTimeout(promptTimer);
         if (!canPrompt()) return false;
 
@@ -296,6 +297,7 @@
     }
 
     async function fulfillPromise(type, source) {
+        if(window.HavenRestoringBackup)return false;
         if (completing) return false;
         const promise = getPromise();
         if (!promise || promise.type !== type || promise.status !== "pending") return false;
@@ -332,6 +334,7 @@
     }
 
     function checkReturnPromise(source = "launch") {
+        if(window.HavenRestoringBackup)return false;
         const promise = getPromise();
         if (!promise || promise.type !== "return" || promise.status !== "pending") return false;
         if (!returnPromiseIsFulfilled(promise)) return false;

@@ -83,6 +83,7 @@
     }
 
     function saveState() {
+        if(window.HavenRestoringBackup)return;
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (error) {

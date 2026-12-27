@@ -135,6 +135,7 @@ const settingsSavedMessage = document.getElementById("settingsSavedMessage");
 const frequencyInputs = Array.from(document.querySelectorAll('input[name="idleFrequency"]'));
 
 function saveHavenSettings() {
+        if(window.HavenRestoringBackup)return;
     localStorage.setItem(HAVEN_SETTINGS_KEY, JSON.stringify(havenSettings));
 }
 
@@ -230,6 +231,7 @@ async function commitSettings() {
         }
     }
 
+    if(window.HavenRestoringBackup)return;
     havenSettings = nextSettings;
     lastSavedUserName = havenSettings.userName;
     saveHavenSettings();

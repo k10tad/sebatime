@@ -638,12 +638,12 @@ function isRainyCompanionWeather(code) {
 function getCompanionReplyContext() {
     const hour = new Date().getHours();
     const pressure =
-        typeof currentPressure !== "undefined"
-            ? Number(currentPressure)
+        Number.isFinite(typeof currentPressure !== "undefined" ? currentPressure : null)
+            ? currentPressure
             : NaN;
     const weatherCode =
-        typeof currentWeatherCode !== "undefined"
-            ? Number(currentWeatherCode)
+        Number.isFinite(typeof currentWeatherCode !== "undefined" ? currentWeatherCode : null)
+            ? currentWeatherCode
             : NaN;
 
     // 体調に響きやすい天候を最優先にする。

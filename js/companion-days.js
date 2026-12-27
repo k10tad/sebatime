@@ -41,6 +41,7 @@
     }
 
     function render() {
+        if(window.HavenRestoringBackup)return;
         const start = getStartDate();
         const days = calculateDays(start);
         if (number) number.textContent = days;

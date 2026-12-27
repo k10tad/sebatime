@@ -14,6 +14,8 @@ let sessionState = localStorage.getItem(HAVEN_SESSION_KEYS.state) || "idle";
 let workSeconds = Number(localStorage.getItem(HAVEN_SESSION_KEYS.workSeconds)) || 0;
 let breakSeconds = Number(localStorage.getItem(HAVEN_SESSION_KEYS.breakSeconds)) || 0;
 let sessionLastTick = Number(localStorage.getItem(HAVEN_SESSION_KEYS.lastTick)) || Date.now();
+let sessionDate = localStorage.getItem(HAVEN_SESSION_KEYS.date) || getTodayKey(sessionLastTick);
+const HAVEN_DAILY_TOTALS_KEY = "havenSessionDailyTotalsV1";
 
 // message.jsとの互換用。作業中・休憩中はnull以外になる。
 let timerId = null;
@@ -52,30 +54,57 @@ function syncSessionCompanionImage() {
     }
 }
 
-function getTodayKey() {
-    const now = new Date();
+function getTodayKey(value = Date.now()) {
+    const now = new Date(value);
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, "0");
     const day = String(now.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
 }
 
-function checkNewDay() {
-    const today = getTodayKey();
-    const savedDate = localStorage.getItem(HAVEN_SESSION_KEYS.date);
-
-    if (savedDate === today) return;
-
-    localStorage.setItem("yesterdayFocusSeconds", String(workSeconds));
-
-    workSeconds = 0;
-    breakSeconds = 0;
-    todayFocusSeconds = 0;
-    sessionState = "idle";
-    sessionLastTick = Date.now();
-
-    localStorage.setItem(HAVEN_SESSION_KEYS.date, today);
-    saveSessionState();
+function getSessionDailyTotals() {
+    try { const saved = JSON.parse(localStorage.getItem(HAVEN_DAILY_TOTALS_KEY)); return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {}; } catch (_) { return {}; }
+}
+function dayStart(key) {
+    const [y,m,d] = String(key).split("-").map(Number);
+    return new Date(y,m-1,d);
+}
+function addSessionElapsed(until) {
+    const elapsed = Math.max(0, Math.floor((until - sessionLastTick) / 1000));
+    if (sessionState === "work") workSeconds += elapsed;
+    if (sessionState === "break") breakSeconds += elapsed;
+    if (sessionState === "idle") sessionLastTick = until;
+    else sessionLastTick += elapsed * 1000;
+}
+function checkNewDay(now = Date.now()) {
+    const today = getTodayKey(now);
+    if (sessionDate === today) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(sessionDate) || !Number.isFinite(dayStart(sessionDate).getTime()) || sessionDate > today) {
+        sessionDate = today; sessionLastTick = now; return;
+    }
+    const history = getSessionDailyTotals();
+    const completeDay = () => {
+        history[sessionDate] = {workSeconds, breakSeconds};
+        workSeconds = 0; breakSeconds = 0;
+    };
+    if (sessionState === "idle") {
+        completeDay(); sessionDate = today; sessionLastTick = now;
+    } else {
+        while (sessionDate < today) {
+            const next = dayStart(sessionDate);
+            next.setDate(next.getDate()+1);
+            const boundary = next.getTime();
+            addSessionElapsed(boundary);
+            completeDay();
+            sessionDate = getTodayKey(boundary);
+            sessionLastTick = Math.max(boundary,sessionLastTick);
+        }
+    }
+    const prev = dayStart(today); prev.setDate(prev.getDate()-1);
+    localStorage.setItem("yesterdayFocusSeconds", String(history[getTodayKey(prev)]?.workSeconds || 0));
+    const retained = Object.keys(history).sort().slice(-120);
+    localStorage.setItem(HAVEN_DAILY_TOTALS_KEY,JSON.stringify(Object.fromEntries(retained.map(key=>[key,history[key]]))));
+    todayFocusSeconds = workSeconds;
 }
 
 function formatSessionTime(totalSeconds) {
@@ -92,7 +121,8 @@ function formatSessionTime(totalSeconds) {
 }
 
 function saveSessionState() {
-    localStorage.setItem(HAVEN_SESSION_KEYS.date, getTodayKey());
+    if(window.HavenRestoringBackup)return;
+    localStorage.setItem(HAVEN_SESSION_KEYS.date, sessionDate);
     localStorage.setItem(HAVEN_SESSION_KEYS.workSeconds, String(workSeconds));
     localStorage.setItem(HAVEN_SESSION_KEYS.breakSeconds, String(breakSeconds));
     localStorage.setItem(HAVEN_SESSION_KEYS.state, sessionState);
@@ -134,24 +164,12 @@ function updateSessionDisplay() {
 }
 
 function applyElapsedTime() {
-    if (sessionState === "idle") {
-        sessionLastTick = Date.now();
-        return;
-    }
-
+    if(window.HavenRestoringBackup)return;
     const now = Date.now();
-    const elapsed = Math.max(0, Math.floor((now - sessionLastTick) / 1000));
-
-    if (elapsed <= 0) return;
-
-    if (sessionState === "work") {
-        workSeconds += elapsed;
-        todayFocusSeconds = workSeconds;
-    } else if (sessionState === "break") {
-        breakSeconds += elapsed;
-    }
-
-    sessionLastTick += elapsed * 1000;
+    checkNewDay(now);
+    if (sessionLastTick > now) sessionLastTick = now;
+    addSessionElapsed(now);
+    todayFocusSeconds = workSeconds;
 }
 
 function stopSessionInterval() {
@@ -261,7 +279,6 @@ function endWorkSession() {
 }
 
 function restoreWorkSession() {
-    checkNewDay();
     applyElapsedTime();
     saveSessionState();
     updateSessionDisplay();
@@ -275,6 +292,8 @@ function restoreWorkSession() {
     }
 }
 
+// Idle counters also roll over at midnight without requiring a reload.
+setInterval(() => { if (sessionState === "idle" && sessionDate !== getTodayKey()) { applyElapsedTime(); saveSessionState(); updateSessionDisplay(); } }, 1000);
 window.syncSessionCompanionImage = syncSessionCompanionImage;
 window.getHavenSessionState = function () {
     return sessionState;
@@ -299,7 +318,6 @@ window.addEventListener("beforeunload", function () {
 
 document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") {
-        checkNewDay();
         applyElapsedTime();
         saveSessionState();
         updateSessionDisplay();

@@ -115,6 +115,7 @@
     }
 
     function saveState(now = Date.now()) {
+        if(window.HavenRestoringBackup)return;
         state.updatedAt = iso(now);
         state.lastSeenAt = iso(now);
         trimDays();
@@ -145,18 +146,20 @@
     }
 
     function syncSessionTotals(value = Date.now()) {
-        const day = ensureDay(value);
-        const sessionDate = localStorage.getItem("havenSessionDate");
-        const calendarDate = new Date(value);
-        const calendarKey = [
-            calendarDate.getFullYear(),
-            String(calendarDate.getMonth() + 1).padStart(2, "0"),
-            String(calendarDate.getDate()).padStart(2, "0")
-        ].join("-");
-
-        if (sessionDate !== calendarKey) return;
-        day.workSeconds = Math.max(day.workSeconds || 0, Number(localStorage.getItem("havenWorkSeconds")) || 0);
-        day.breakSeconds = Math.max(day.breakSeconds || 0, Number(localStorage.getItem("havenBreakSeconds")) || 0);
+        const syncDay = (key, totals) => {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(key || "")) return;
+            const [y,m,d] = key.split("-").map(Number);
+            const day = ensureDay(new Date(y,m-1,d,12).getTime());
+            day.workSeconds = Math.max(day.workSeconds || 0, Number(totals?.workSeconds) || 0);
+            day.breakSeconds = Math.max(day.breakSeconds || 0, Number(totals?.breakSeconds) || 0);
+        };
+        try {
+            const history = JSON.parse(localStorage.getItem("havenSessionDailyTotalsV1")) || {};
+            Object.entries(history).forEach(([key,totals]) => syncDay(key,totals));
+        } catch (_) {}
+        syncDay(localStorage.getItem("havenSessionDate"), {
+            workSeconds: localStorage.getItem("havenWorkSeconds"), breakSeconds: localStorage.getItem("havenBreakSeconds")
+        });
     }
 
     function flushActive(now = Date.now()) {
@@ -215,6 +218,17 @@
         }
     }
 
+    function recordSleepEnd(startedAt, endedAt = Date.now()) {
+        if(!Number.isFinite(startedAt)||startedAt<=0||!Number.isFinite(endedAt)||endedAt<startedAt)return;
+        const seconds=Math.max(0,Math.round((endedAt-startedAt)/1000));
+        if(seconds<1)return;
+        const day=ensureDay(startedAt);
+        day.sleepSeconds=Math.max(0,Number(day.sleepSeconds)||0)+seconds;
+        day.events.push({type:"sleep-complete",at:iso(endedAt),detail:{seconds,startedAt:iso(startedAt)}});
+        day.events=day.events.slice(-MAX_EVENTS_PER_DAY);
+        saveState(endedAt);
+    }
+
     function getDay(key = dayKey()) {
         const day = state.days[key];
         return day ? structuredCloneSafe(day) : null;
@@ -258,19 +272,7 @@
     });
     pageObserver.observe(document.body, { attributes: true, attributeFilter: ["data-haven-page"] });
 
-    document.getElementById("sleepStart")?.addEventListener("click", function () {
-        recordSleepStart();
-    });
-
-    // sleep.js が記録を消す前に開始時刻を確保し、日ごとの睡眠時間へ加算する。
-    document.getElementById("sleepStop")?.addEventListener("click", function () {
-        const startedAt = Number(localStorage.getItem("sleepStartTime"));
-        if (!Number.isFinite(startedAt) || startedAt <= 0) return;
-        const seconds = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
-        if (seconds < 1) return;
-        increment("sleepSeconds", seconds);
-        recordEvent("sleep-complete", { seconds });
-    }, true);
+    // Sleep completion is recorded by the sleep engine, including alarm wake.
 
     document.getElementById("callSebas")?.addEventListener("click", function () {
         increment("calls");
@@ -323,6 +325,7 @@
         increment,
         setDayValue,
         recordSleepStart,
+        recordSleepEnd,
         flush: flushActive
     };
 })();
