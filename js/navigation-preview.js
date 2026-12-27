@@ -244,17 +244,13 @@
     const entries=window.getHavenEventArchive(Number(year.value));
     const selectedYear=Number(year.value);
     const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-    const adventDays=(window.HavenAdventData?.days||[]).filter(day=>{
-      const date=new Date(selectedYear,11,day.day);
-      return day.audio&&date>=start&&date<=today&&window.HavenAdvent?.isUnlocked(selectedYear,day.day,now);
-    });
     const hundred=new Date(start.getFullYear(),start.getMonth(),start.getDate()+99);
     const milestone=hundred.getFullYear()===selectedYear&&hundred<=today?window.HavenVoice?.lines?.milestone?.[0]:null;
     if(milestone)entries.push({id:'day-100',name:'寄り添い100日目',month:hundred.getMonth()+1,day:hundred.getDate(),groups:[{label:'100日目のボイス',lines:[milestone[2]],voice:milestone}],giftKnown:true});
     entries.sort((a,b)=>b.month-a.month||b.day-a.day);
     stopMilestone();milestoneAudio=null;
     records.replaceChildren();
-    if(!entries.length&&!adventDays.length){records.textContent='この年の記録はまだない。';return;}
+    if(!entries.length){records.textContent='この年の記録はまだない。';return;}
     for(const entry of entries){
       const detail=document.createElement('details');
       detail.className='haven-event-dialogue';
@@ -291,36 +287,6 @@
       }
       if(!entry.giftKnown){const p=document.createElement('p');p.className='haven-event-archive-note';p.textContent='この年の贈り物の記録がないため、書名や花は共通の表現で表示しています。';detail.append(p);}
       records.append(detail);
-    }
-    if(adventDays.length){
-      const collection=document.createElement('details');
-      collection.id='havenAdventVoiceArchive';collection.className='haven-event-dialogue';
-      const heading=document.createElement('summary');
-      const date=document.createElement('span');date.className='haven-event-record-date';date.textContent='12月';
-      const name=document.createElement('span');name.textContent='アドベントのボイス';
-      const count=document.createElement('small');count.textContent=adventDays.length+'件';
-      heading.append(date,name,count);collection.append(heading);
-      const list=document.createElement('div');list.className='haven-archive-voice-list';
-      for(const day of adventDays.slice().reverse()){
-        const button=document.createElement('button');button.type='button';button.className='haven-archive-voice-button';button.dataset.adventDay=String(day.day);
-        const label=document.createElement('span');label.textContent='12/'+String(day.day).padStart(2,'0')+' · '+day.theme;
-        const playLabel=document.createElement('span');playLabel.className='haven-archive-voice-label';playLabel.textContent='▶ 再生';
-        button.append(label,playLabel);button.setAttribute('aria-label',label.textContent+'のボイスを再生');
-        button.addEventListener('click',()=>{
-          stopMilestone();$('closeHuella').click();
-          const restore=()=>{
-            $('openHuella').click();archiveTab.click();
-            const restored=$('havenAdventVoiceArchive');
-            if(restored){restored.open=true;restored.querySelector('[data-advent-day="'+day.day+'"]')?.focus({preventScroll:true});}
-          };
-          if(!window.HavenAdvent?.openArchiveDay(selectedYear,day.day)){restore();return;}
-          const dialog=$('adventDialog');
-          const observer=new MutationObserver(()=>{if(!dialog.open){observer.disconnect();restore();}});
-          observer.observe(dialog,{attributes:true,attributeFilter:['open']});
-        });
-        list.append(button);
-      }
-      collection.append(list);records.append(collection);
     }
   };
   const setArchive=(mode)=>{
