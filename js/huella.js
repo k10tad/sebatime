@@ -23,6 +23,8 @@
 
     let dbPromise;
     let currentPhoto;
+    let viewerUrl="";
+    let registerBusy=false, viewerBusy=false;
     let pendingPhotos=[];
     let pendingPreviewUrl="";
     let albumPage=0;
@@ -60,6 +62,7 @@
             const result = action(tx.objectStore(STORE_NAME));
             tx.oncomplete = () => resolve(result);
             tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error||new Error("保存が中断された。"));
         });
     }
     async function getAllEntries() {
@@ -75,10 +78,37 @@
     const clearEntries = () => storeAction("readwrite", store => store.clear());
     const id = () => crypto.randomUUID?.() || `haven-${Date.now()}-${Math.random()}`;
     const key = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+    function validDateKey(value) {
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(value||""))return false;
+        const d=new Date(value+"T00:00:00Z");
+        return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
+    }
     const fromKey = value => { const [y,m,d] = value.split("-").map(Number); return new Date(y,m-1,d,12); };
     const format = date => date.toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric",weekday:"short"});
     const objectUrl = blob => { const url=URL.createObjectURL(blob); urls.add(url); return url; };
     const revoke = () => { urls.forEach(URL.revokeObjectURL); urls.clear(); };
+    async function thumbnail(blob) {
+        // Keep full-size originals unchanged; only the visible page receives thumbnails.
+        const url=URL.createObjectURL(blob);
+        try {
+            const img=new Image();
+            await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
+            const width=img.naturalWidth,height=img.naturalHeight;
+            if(!width||!height)throw new Error("画像を表示できません。");
+            const ratio=Math.min(1,240/Math.max(width,height));
+            const canvas=document.createElement("canvas");
+            canvas.width=Math.max(1,Math.round(width*ratio));canvas.height=Math.max(1,Math.round(height*ratio));
+            const ctx=canvas.getContext("2d"); if(!ctx)throw new Error("canvas");
+            ctx.drawImage(img,0,0,canvas.width,canvas.height);
+            const thumb=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.85));
+            canvas.width=canvas.height=1;
+            return thumb||blob;
+        } catch (_) { return blob; } finally { URL.revokeObjectURL(url); }
+    }
+    function clearAlbumUrls(){albumRenderId++;revoke();}
+    function setPhotoStatus(id,text){const status=$(id);if(status)status.textContent=text;}
+    function setRegisterBusy(value){registerBusy=value;e.registerForm?.querySelectorAll("button,input,textarea").forEach(el=>el.disabled=value);}
+    function setViewerBusy(value){viewerBusy=value;e.viewer?.querySelectorAll("button,input,textarea").forEach(el=>el.disabled=value);}
 
     async function renderAlbum() {
         const renderId=++albumRenderId;
@@ -100,12 +130,20 @@
         e.pageStatus.textContent=`${albumPage+1} / ${totalPages}`;
         e.prevPage.disabled=albumPage===0;
         e.nextPage.disabled=albumPage>=totalPages-1;
+        const pending=[];
         pagePhotos.forEach(photo => {
             const button=document.createElement("button"); button.type="button"; button.className="huella-photo";
-            const image=document.createElement("img"); image.src=objectUrl(photo.imageBlob); image.alt=photo.note || "Vestigioの写真";
+            const image=document.createElement("img"); image.alt=photo.note || "Vestigioの写真";image.loading="lazy";image.decoding="async";pending.push({image,photo});
             const label=document.createElement("span"); label.textContent=photo.dateKey?fromKey(photo.dateKey).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"}):"日付なし";
             button.append(image,label); button.addEventListener("click",()=>openPhoto(photo)); e.grid.append(button);
         });
+        // Sequential decoding keeps multiple full-resolution images out of memory at once.
+        for(const {image,photo} of pending){
+            if(renderId!==albumRenderId)return;
+            const thumb=await thumbnail(photo.imageBlob);
+            if(renderId!==albumRenderId)return;
+            image.src=objectUrl(thumb);
+        }
     }
     async function renderCalendar() {
         const entries=await getAllEntries(), year=month.getFullYear(), mon=month.getMonth();
@@ -144,13 +182,15 @@
     }
     function switchMode(mode) {
         const album=mode==="album"; e.album.hidden=!album;e.calendar.hidden=album;e.albumTab.classList.toggle("active",album);e.calendarTab.classList.toggle("active",!album);
-        album?renderAlbum():renderCalendar();
+        if(album)renderAlbum();else{clearAlbumUrls();renderCalendar();}
     }
     function openOverlay(){albumPage=0;e.overlay.hidden=false;document.body.classList.add("huella-open");switchMode("album");}
-    function closeOverlay(){e.overlay.hidden=true;e.register.hidden=true;e.viewer.hidden=true;e.editor.hidden=true;closePhotoRegistration();document.body.classList.remove("huella-open");}
-    function openPhoto(photo){currentPhoto=photo;e.image.src=objectUrl(photo.imageBlob);e.note.value=photo.note||"";e.photoDate.value=photo.dateKey;e.comment.textContent=comments[Math.floor(Math.random()*comments.length)];e.viewer.hidden=false;}
-    function closePhoto(){e.viewer.hidden=true;e.image.removeAttribute("src");currentPhoto=null;}
+    function closeOverlay(){if(registerBusy||viewerBusy)return;e.overlay.hidden=true;e.register.hidden=true;e.editor.hidden=true;closePhoto();closePhotoRegistration();clearAlbumUrls();document.body.classList.remove("huella-open");}
+    function openPhoto(photo){if(viewerBusy)return;closePhoto();currentPhoto=photo;viewerUrl=URL.createObjectURL(photo.imageBlob);e.image.src=viewerUrl;e.note.value=photo.note||"";e.photoDate.value=photo.dateKey;e.comment.textContent=comments[Math.floor(Math.random()*comments.length)];setPhotoStatus("huellaViewerStatus","");e.viewer.hidden=false;}
+    function closePhoto(){if(viewerBusy)return;e.viewer.hidden=true;e.image.removeAttribute("src");if(viewerUrl){URL.revokeObjectURL(viewerUrl);viewerUrl="";}currentPhoto=null;}
     function openPhotoRegistration(files) {
+        if(registerBusy)return;
+        setPhotoStatus("huellaRegisterStatus","");
         pendingPhotos=[...files].filter(file=>file.type.startsWith("image/"));
         if(!pendingPhotos.length){e.input.value="";return;}
         if(pendingPreviewUrl)URL.revokeObjectURL(pendingPreviewUrl);
@@ -162,6 +202,7 @@
         e.register.hidden=false;
     }
     function closePhotoRegistration(){
+        if(registerBusy)return;
         e.register.hidden=true;
         e.input.value="";
         pendingPhotos=[];
@@ -170,23 +211,41 @@
     }
     async function savePhotoRegistration(event) {
         event.preventDefault();
+        if(registerBusy||!pendingPhotos.length)return;
         const dateKey=e.registerDate.value;
-        const note=e.registerNote.value.trim();
-        const started=Date.now();
-        for(const [index,file] of pendingPhotos.entries()){
-            await put({id:id(),entryType:"memory",imageBlob:file,fileName:file.name,mimeType:file.type,createdAt:started+index,dateKey,note,title:"",body:"",time:""});
-        }
-        closePhotoRegistration();
-        albumPage=0;
-        await renderAlbum();
+        if(!validDateKey(dateKey)){setPhotoStatus("huellaRegisterStatus","正しい日付を入力してください。");return;}
+        const note=e.registerNote.value.trim(), started=Date.now();
+        const entries=pendingPhotos.map((file,index)=>({id:id(),entryType:"memory",imageBlob:file,fileName:file.name,mimeType:file.type,createdAt:started+index,dateKey,note,title:"",body:"",time:""}));
+        setRegisterBusy(true);setPhotoStatus("huellaRegisterStatus",`${entries.length}枚をまとめて保存中…`);
+        try {await importEntries(entries,{replace:false,render:false});}
+        catch(error){console.error(error);setPhotoStatus("huellaRegisterStatus","保存できませんでした。写真は追加されていません。空き容量を確認して、もう一度試してください。");return;}
+        finally {setRegisterBusy(false);}
+        closePhotoRegistration();albumPage=0;
+        if(!e.album.hidden)await renderAlbum();else await renderCalendar();
     }
-    async function savePhoto(){if(!currentPhoto)return;await put({...currentPhoto,note:e.note.value.trim(),dateKey:e.photoDate.value,updatedAt:Date.now()});closePhoto();await renderAlbum();await renderCalendar();}
-    async function deletePhoto(){if(!currentPhoto||!confirm("この写真をVestigioから削除しますか？"))return;await remove(currentPhoto.id);closePhoto();await renderAlbum();await renderCalendar();}
+    async function savePhoto(){
+        if(!currentPhoto||viewerBusy)return;
+        if(!validDateKey(e.photoDate.value)){setPhotoStatus("huellaViewerStatus","正しい日付を入力してください。");return;}
+        setViewerBusy(true);setPhotoStatus("huellaViewerStatus","保存中…");
+        try{await put({...currentPhoto,note:e.note.value.trim(),dateKey:e.photoDate.value,updatedAt:Date.now()});}
+        catch(error){console.error(error);setPhotoStatus("huellaViewerStatus","保存できませんでした。もう一度試してください。");return;}
+        finally{setViewerBusy(false);}
+        closePhoto();if(!e.album.hidden)await renderAlbum();await renderCalendar();
+    }
+    async function deletePhoto(){
+        if(!currentPhoto||viewerBusy||!confirm("この写真をVestigioから削除しますか？"))return;
+        setViewerBusy(true);
+        try{await remove(currentPhoto.id);}
+        catch(error){console.error(error);setPhotoStatus("huellaViewerStatus","削除できませんでした。もう一度試してください。");return;}
+        finally{setViewerBusy(false);}
+        closePhoto();if(!e.album.hidden)await renderAlbum();await renderCalendar();
+    }
     function openEditor(type,entry=null){e.entryId.value=entry?.id||"";e.entryType.value=type;e.entryDate.value=entry?.dateKey||key(selected);e.entryTitle.value=entry?.title||"";e.entryTime.value=entry?.time||"";e.entryBody.value=visibleEntryBody(entry);e.timeField.hidden=type!=="plan";e.editorKicker.textContent=type==="plan"?"PLAN":"DIARY";e.editorTitle.textContent=entry?"記録を編集":type==="plan"?"予定を追加":"日記を書く";e.entryDelete.hidden=!entry;e.editor.hidden=false;}
     function closeEditor(){e.editor.hidden=true;e.form.reset();}
     async function saveEntry(event){event.preventDefault();const old=(await getAllEntries()).find(x=>x.id===e.entryId.value);await put({...old,id:e.entryId.value||id(),entryType:e.entryType.value,dateKey:e.entryDate.value,title:e.entryTitle.value.trim(),time:e.entryType.value==="plan"?e.entryTime.value:"",body:e.entryBody.value.trim(),createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()});selected=fromKey(e.entryDate.value);month=new Date(selected.getFullYear(),selected.getMonth(),1);closeEditor();renderCalendar();}
     async function deleteText(){if(!e.entryId.value||!confirm("この記録をVestigioから削除しますか？"))return;await remove(e.entryId.value);closeEditor();renderCalendar();}
     async function importEntries(entries,{replace=true,beforeCommit=null,render=true}={}){
+        if(!replace&&window.HavenRestoringBackup)throw new Error("復元処理中です。");
         const db=await openDb();
         await new Promise((resolve,reject)=>{
             const tx=db.transaction(STORE_NAME,"readwrite"),store=tx.objectStore(STORE_NAME);
@@ -203,6 +262,7 @@
         if(render){await renderAlbum();if(!e.calendar.hidden)await renderCalendar();}
     }
 
+    if(e.album) new MutationObserver(()=>{if(e.album.hidden)clearAlbumUrls();}).observe(e.album,{attributes:true,attributeFilter:["hidden"]});
     e.open?.addEventListener("click",openOverlay);e.close?.addEventListener("click",closeOverlay);e.albumTab?.addEventListener("click",()=>switchMode("album"));e.calendarTab?.addEventListener("click",()=>switchMode("calendar"));
     e.prevPage?.addEventListener("click",()=>{if(albumPage>0){albumPage-=1;renderAlbum();}});e.nextPage?.addEventListener("click",()=>{albumPage+=1;renderAlbum();});
     e.add?.addEventListener("click",()=>e.input.click());e.input?.addEventListener("change",event=>openPhotoRegistration(event.target.files));e.registerForm?.addEventListener("submit",savePhotoRegistration);$("huellaPhotoRegisterClose")?.addEventListener("click",closePhotoRegistration);$("huellaPhotoRegisterCancel")?.addEventListener("click",closePhotoRegistration);$("huellaViewerClose")?.addEventListener("click",closePhoto);$("huellaViewerSave")?.addEventListener("click",savePhoto);$("huellaViewerDelete")?.addEventListener("click",deletePhoto);
